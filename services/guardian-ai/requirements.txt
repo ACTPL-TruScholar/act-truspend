@@ -1,0 +1,9 @@
+# GuardianAI runtime dependencies (pinned; Python 3.12).
+# The model artefact is a pickle: keep scikit-learn/numpy/joblib identical
+# between training and serving (the model card records the versions used).
+fastapi==0.142.2
+pydantic==2.13.5
+uvicorn==0.54.0
+scikit-learn==1.9.1
+numpy==2.5.3
+joblib==1.6.0

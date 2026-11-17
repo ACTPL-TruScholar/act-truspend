@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+
+# Local runtime data: generated keys, off-chain store and the local DRUNIX ledger
+services/api/.data/
+services/api/.data-drunix/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Internal presenter notes, not part of the submission
+panel-prep/

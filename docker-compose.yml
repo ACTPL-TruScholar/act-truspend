@@ -1,0 +1,64 @@
+# TruSpend demo stack: GuardianAI + API (which also serves the web app) on http://localhost:4000, with
+# either a MongoDB container or an external MongoDB (e.g. Atlas). See .env.example.
+# Required in your shell or a .env file: DEMO_PASSWORD, SESSION_SECRET and PSEUDONYM_KEY (>= 32 chars), and
+# either MONGODB_URI (external MongoDB) or COMPOSE_PROFILES=local-db with MONGO_PASSWORD (URL-safe characters,
+# e.g. from `openssl rand -hex 24`).
+services:
+  mongo:
+    image: mongo:8.0
+    # Started only with COMPOSE_PROFILES=local-db; leave it out when MONGODB_URI points at Atlas.
+    profiles: [local-db]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: truspend
+      # Empty makes the container refuse to start, so it never runs without authentication.
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-}
+    # Not published to the host; only the API reaches it.
+    volumes:
+      - truspend-mongo:/data/db
+    restart: unless-stopped
+
+  guardian-ai:
+    build: ./services/guardian-ai
+    environment:
+      GUARDIAN_HOST: 0.0.0.0
+      GUARDIAN_PORT: "8001"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    depends_on:
+      guardian-ai:
+        condition: service_started
+      mongo:
+        condition: service_started
+        required: false
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      GUARDIAN_AI_URL: http://guardian-ai:8001
+      # The public URL users open (e.g. https://truspend-demo.example.com). Set it before the first start:
+      # issued credentials and the verifier audience are based on it.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:4000}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET (32+ characters)}
+      PSEUDONYM_KEY: ${PSEUDONYM_KEY:?Set PSEUDONYM_KEY (32+ characters)}
+      LEDGER_MODE: local
+      # Hosted demo with synthetic data only: set ALLOW_DEMO_RESET=true to enable "Reset demo data".
+      ALLOW_DEMO_RESET: ${ALLOW_DEMO_RESET:-false}
+      # MONGODB_URI wins (e.g. Atlas); otherwise the local-db container is used.
+      MONGODB_URI: ${MONGODB_URI:-mongodb://truspend:${MONGO_PASSWORD:?Set MONGODB_URI or MONGO_PASSWORD}@mongo:27017/?authSource=admin}
+      MONGODB_DB: ${MONGODB_DB:-TruSpend}
+      MONGODB_MAX_POOL_SIZE: ${MONGODB_MAX_POOL_SIZE:-10}
+      GUARDIAN_AI_TIMEOUT_MS: ${GUARDIAN_AI_TIMEOUT_MS:-2000}
+      UPI_SIM_LATENCY_MS: ${UPI_SIM_LATENCY_MS:-400}
+      UPI_SIM_FAIL_VPAS: ${UPI_SIM_FAIL_VPAS-quizmaster@demoupi}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - truspend-data:/data
+    restart: unless-stopped
+
+volumes:
+  truspend-data:
+  truspend-mongo:

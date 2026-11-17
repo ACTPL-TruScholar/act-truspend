@@ -1,0 +1,19 @@
+{
+  "name": "@truspend/chaincode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TruSpend chaincode for DRUNIX (Hyperledger Fabric 2.5): grants, consent, eligibility, payment decisions and utilisation",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "fabric-chaincode-node start",
+    "start:server": "fabric-chaincode-node server --chaincode-address=$CHAINCODE_SERVER_ADDRESS --chaincode-id=$CHAINCODE_ID",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "fabric-contract-api": "2.5.8",
+    "fabric-shim": "2.5.8"
+  }
+}
