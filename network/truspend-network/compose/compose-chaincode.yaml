@@ -1,0 +1,24 @@
+# TruSpend chaincode running as a service, one container per peer.
+# Peers reach it at {{.peername}}_truspend_ccaas:9999 (see the package's connection.json).
+# Started by `network.sh deploy`, which sets CHAINCODE_ID to the installed package ID.
+
+networks:
+  drunix:
+    name: drunix_net
+    external: true
+
+x-chaincode: &chaincode
+  image: truspend-chaincode:latest
+  environment:
+    CHAINCODE_SERVER_ADDRESS: 0.0.0.0:9999
+    CHAINCODE_ID: ${CHAINCODE_ID:?}
+  networks: [drunix]
+
+services:
+  peer0truspend_truspend_ccaas:
+    <<: *chaincode
+    container_name: peer0truspend_truspend_ccaas
+
+  peer0dit_truspend_ccaas:
+    <<: *chaincode
+    container_name: peer0dit_truspend_ccaas

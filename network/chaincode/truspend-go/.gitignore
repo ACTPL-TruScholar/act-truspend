@@ -1,0 +1,10 @@
+# Build outputs
+/truspend
+*.test
+*.out
+coverage.*
+
+# Chaincode packages and CCaaS connection material (may contain TLS keys)
+*.tar.gz
+connection.json
+*.key

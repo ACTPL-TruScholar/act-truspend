@@ -1,0 +1,9 @@
+# Keeps the API image's build context small and free of secrets (crypto material, .env files).
+.git
+**/node_modules
+**/.venv
+**/.env
+services/api/.data*
+network/drunix
+network/truspend-network
+network/chaincode/truspend-go

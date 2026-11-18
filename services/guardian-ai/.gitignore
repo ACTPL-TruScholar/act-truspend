@@ -1,0 +1,10 @@
+# Local virtual environment (never commit)
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Optional dataset dumps from `python -m training.generate_dataset --out data/`
+data/

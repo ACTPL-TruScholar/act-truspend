@@ -1,0 +1,104 @@
+# Builds the API and GuardianAI images, pushes them to ECR and rolls out new task definition revisions on
+# the TruSpendTestCluster ECS services. Values below come from the Terraform outputs.
+# Required repository secret: AWS_DEPLOY_ROLE_ARN, an IAM role trusted for GitHub OIDC with ECR push,
+# ecs:DescribeTaskDefinition, ecs:RegisterTaskDefinition, ecs:UpdateService, ecs:DescribeServices and
+# iam:PassRole on the task and execution roles.
+name: Deploy ECS services
+
+on:
+  push:
+    branches: [test]
+    paths:
+      - services/**
+      - apps/web/**
+      - network/chaincode/truspend/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/deploy-ecs.yml
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-ecs-test
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  ECS_CLUSTER: TruSpendTestCluster
+
+jobs:
+  deploy:
+    name: Deploy ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    environment: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: TruSpendGuardianAITestService
+            ecr_repository: 948554436714.dkr.ecr.ap-south-1.amazonaws.com/truspendguardianaitestservice
+            task_family: TruSpendGuardianAITestService
+            context: services/guardian-ai
+            dockerfile: services/guardian-ai/Dockerfile
+          - service: TruSpendAPITestservice
+            ecr_repository: 948554436714.dkr.ecr.ap-south-1.amazonaws.com/truspendapitestservice
+            task_family: TruSpendTestTask
+            # The API image also builds the web app and the chaincode rules, so it builds from the repo root.
+            context: .
+            dockerfile: services/api/Dockerfile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        id: image
+        env:
+          REPOSITORY: ${{ matrix.ecr_repository }}
+          CONTEXT: ${{ matrix.context }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          image="$REPOSITORY:$GITHUB_SHA"
+          docker build -f "$DOCKERFILE" -t "$image" -t "$REPOSITORY:latest" "$CONTEXT"
+          docker push "$image"
+          docker push "$REPOSITORY:latest"
+          echo "uri=$image" >> "$GITHUB_OUTPUT"
+
+      # Starts from the live task definition (owned by Terraform) and swaps only the image of the container
+      # that runs this repository, so CPU/memory, env, secrets and roles stay as Terraform set them.
+      - name: Render task definition
+        env:
+          TASK_FAMILY: ${{ matrix.task_family }}
+          REPOSITORY: ${{ matrix.ecr_repository }}
+          IMAGE: ${{ steps.image.outputs.uri }}
+        run: |
+          aws ecs describe-task-definition --task-definition "$TASK_FAMILY" --query taskDefinition > current.json
+          matched=$(jq --arg repo "$REPOSITORY" '[.containerDefinitions[] | select(.image | startswith($repo))] | length' current.json)
+          if [ "$matched" -eq 0 ]; then
+            echo "::error::No container in $TASK_FAMILY uses an image from $REPOSITORY"
+            exit 1
+          fi
+          jq --arg repo "$REPOSITORY" --arg image "$IMAGE" '
+            .containerDefinitions |= map(if (.image | startswith($repo)) then .image = $image else . end)
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                  .registeredAt, .registeredBy, .deregisteredAt)
+          ' current.json > task-definition.json
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: task-definition.json
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ matrix.service }}
+          wait-for-service-stability: true

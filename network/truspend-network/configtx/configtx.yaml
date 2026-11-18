@@ -1,0 +1,153 @@
+# DRUNIX development channel for TruSpend.
+# Three organisations: the ordering service, the TruSpend operator and one institution (DIT).
+# Paths are relative to this file. Used by: configtxgen -profile TruSpendChannel -outputBlock ...
+
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: ../organizations/ordererOrganizations/drunix.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer.drunix.local:7050
+
+  - &TruSpendOrg
+    Name: TruSpendMSP
+    ID: TruSpendMSP
+    MSPDir: ../organizations/peerOrganizations/truspend.drunix.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TruSpendMSP.admin', 'TruSpendMSP.peer', 'TruSpendMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TruSpendMSP.admin', 'TruSpendMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TruSpendMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TruSpendMSP.peer')"
+    # Anchor peers are the committing peers, as in the official DRUNIX test network.
+    AnchorPeers:
+      - Host: peer1.truspend.drunix.local
+        Port: 7061
+
+  - &InstitutionOrg
+    Name: InstitutionMSP
+    ID: InstitutionMSP
+    MSPDir: ../organizations/peerOrganizations/dit.drunix.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('InstitutionMSP.admin', 'InstitutionMSP.peer', 'InstitutionMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('InstitutionMSP.admin', 'InstitutionMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('InstitutionMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('InstitutionMSP.peer')"
+    AnchorPeers:
+      - Host: peer1.dit.drunix.local
+        Port: 9061
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    # Both organisations must approve chaincode definitions and endorse every transaction.
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.drunix.local:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.drunix.local
+        Port: 7050
+        ClientTLSCert: ../organizations/ordererOrganizations/drunix.local/orderers/orderer.drunix.local/tls/server.crt
+        ServerTLSCert: ../organizations/ordererOrganizations/drunix.local/orderers/orderer.drunix.local/tls/server.crt
+  BatchTimeout: 1s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  TruSpendChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *TruSpendOrg
+        - *InstitutionOrg
+      Capabilities: *ApplicationCapabilities

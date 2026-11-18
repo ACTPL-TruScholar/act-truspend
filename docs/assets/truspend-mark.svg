@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TruSpend">
+  <title>TruSpend</title>
+  <!-- Shield: verified identity and trust. Check rising into an arrow: a verified payment reaching its purpose. -->
+  <defs><linearGradient id="ts-shield" x1="12" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1e40af"/><stop offset="0.55" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
+  <path d="M32 4.5 53 12.2c.9.3 1.5 1.2 1.5 2.2V30c0 13.6-9.2 24.5-21.7 28.9a2.6 2.6 0 0 1-1.6 0C18.7 54.5 9.5 43.6 9.5 30V14.4c0-1 .6-1.9 1.5-2.2Z" fill="url(#ts-shield)"/>
+  <path d="m20.5 32.5 8 8L44 25" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.6 24.2 44.6 24.4 44.4 31.4" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "@context": {
+    "@protected": true,
+    "StudentEligibilityCredential": "urn:truspend:vocab#StudentEligibilityCredential",
+    "givenName": "https://schema.org/givenName",
+    "familyName": "https://schema.org/familyName",
+    "studentId": "urn:truspend:vocab#studentId",
+    "email": "https://schema.org/email",
+    "phone": "https://schema.org/telephone",
+    "department": "urn:truspend:vocab#department",
+    "enrolmentFrom": { "@id": "urn:truspend:vocab#enrolmentFrom", "@type": "http://www.w3.org/2001/XMLSchema#date" },
+    "enrolmentUntil": { "@id": "urn:truspend:vocab#enrolmentUntil", "@type": "http://www.w3.org/2001/XMLSchema#date" },
+    "dateOfBirth": { "@id": "https://schema.org/birthDate", "@type": "http://www.w3.org/2001/XMLSchema#date" },
+    "programme": "urn:truspend:vocab#programme",
+    "yearOfStudy": { "@id": "urn:truspend:vocab#yearOfStudy", "@type": "http://www.w3.org/2001/XMLSchema#integer" },
+    "enrolmentStatus": "urn:truspend:vocab#enrolmentStatus",
+    "learningGrantEligible": { "@id": "urn:truspend:vocab#learningGrantEligible", "@type": "http://www.w3.org/2001/XMLSchema#boolean" },
+    "cgpa": { "@id": "urn:truspend:vocab#cgpa", "@type": "http://www.w3.org/2001/XMLSchema#decimal" },
+    "scholarshipCategory": "urn:truspend:vocab#scholarshipCategory"
+  }
+}

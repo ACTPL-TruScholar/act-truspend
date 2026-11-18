@@ -1,0 +1,10 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+README.md
+/truspend
+*.test
+*.out
+*.tar.gz
+vendor/
