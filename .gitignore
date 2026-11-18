@@ -6,6 +6,8 @@ dist/
 *.log
 .DS_Store
 coverage/
+docs/*.pdf
+docs/*.pptx
 
 # Local runtime data: generated keys, off-chain store and the local DRUNIX ledger
 services/api/.data/
