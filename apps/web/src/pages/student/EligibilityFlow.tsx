@@ -13,7 +13,16 @@ interface EligibilityRequest {
   trustedIssuers: { did: string; name: string }[];
   claims: { name: string; required: boolean; purpose: string; expected?: unknown }[];
   terms: { version: string; title: string; sections: { heading: string; body: string }[]; hash: string };
+  identity: { required: boolean; method: 'AADHAAR_OVSE'; provider: string; simulated: boolean; maxProofAgeHours: number };
 }
+
+interface IdentityCheck {
+  passed: boolean;
+  verifiedAt: string;
+  checks: VerificationCheck[];
+}
+
+type SampleScenario = 'MATCH' | 'NAME_MISMATCH';
 
 interface Verification {
   verified: boolean;
@@ -22,25 +31,31 @@ interface Verification {
   discardedClaims: string[];
 }
 
-type Step = 'request' | 'consent' | 'result';
+type Step = 'identity' | 'request' | 'consent' | 'result';
 
 /**
- * The student's side of eligibility: the verifier asks for specific claims, the student chooses
- * what to share from their wallet, reads the consent notice, and the presentation is verified.
+ * The student's side of eligibility: an Aadhaar offline verification (OVSE) confirms the student is
+ * the beneficiary, the verifier asks for specific claims, the student chooses what to share from
+ * their wallet, reads the consent notice, and the presentation is verified.
  */
 export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant: Grant; credential: WalletCredential | undefined; onClose: () => void; onDone: () => void }) {
-  const [step, setStep] = useState<Step>('request');
+  const [step, setStep] = useState<Step>('identity');
   const [request, setRequest] = useState<EligibilityRequest | null>(null);
   const [disclose, setDisclose] = useState<Set<string>>(new Set());
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [result, setResult] = useState<{ ok: boolean; verification: Verification | null; txId?: string } | null>(null);
+  const [aadhaarConsent, setAadhaarConsent] = useState(false);
+  const [scenario, setScenario] = useState<SampleScenario>('MATCH');
+  const [identity, setIdentity] = useState<IdentityCheck | null>(null);
 
   const start = async () => {
     setError(null);
-    setStep('request');
+    setStep('identity');
     setAccepted(false);
+    setAadhaarConsent(false);
+    setIdentity(null);
     try {
       const r = await api.post<EligibilityRequest>(`/student/grants/${grant.id}/eligibility/request`);
       setRequest(r);
@@ -54,6 +69,26 @@ export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant:
   useEffect(() => {
     void start();
   }, [grant.id]);
+
+  // Prototype: the simulated UIDAI signs a sample offline proof in place of a downloaded one.
+  const verifyAadhaar = async () => {
+    if (!request) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const sample = await api.post<{ proof: string }>('/student/aadhaar/sample-proof', { scenario });
+      const checked = await api.post<{ identity: IdentityCheck }>(`/student/grants/${grant.id}/eligibility/identity`, {
+        challengeId: request.challengeId,
+        aadhaarConsent,
+        proof: sample.proof,
+      });
+      setIdentity(checked.identity);
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = async () => {
     if (!request || !credential) return;
@@ -92,6 +127,7 @@ export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant:
   const withheld = credential?.claims.filter((c) => !requested.has(c.name)) ?? [];
 
   const steps: { id: Step; label: string }[] = [
+    { id: 'identity', label: 'Aadhaar' },
     { id: 'request', label: 'Choose what to share' },
     { id: 'consent', label: 'Consent' },
     { id: 'result', label: 'Verification' },
@@ -99,10 +135,19 @@ export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant:
   const stepIndex = steps.findIndex((s) => s.id === step);
 
   const footer =
-    step === 'request' ? (
+    step === 'identity' ? (
       <>
-        <button className="btn" onClick={onClose}>
+        <button className="btn" onClick={onClose} disabled={busy}>
           Cancel
+        </button>
+        <button className="btn primary" disabled={!identity?.passed || busy} onClick={() => setStep('request')}>
+          Next: choose what to share
+        </button>
+      </>
+    ) : step === 'request' ? (
+      <>
+        <button className="btn" onClick={() => setStep('identity')}>
+          Back
         </button>
         <button className="btn primary" disabled={!request || !credential} onClick={() => setStep('consent')}>
           Next: review consent
@@ -150,6 +195,57 @@ export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant:
       {!request && !error && (
         <div className="empty">
           <Spinner />
+        </div>
+      )}
+
+      {request && step === 'identity' && (
+        <div className="stack">
+          <div className="callout info">
+            <strong>Step 1: confirm it is you, with Aadhaar offline verification (OVSE).</strong> TruScholar, a UIDAI-registered OVSE, checks UIDAI's signature on your
+            Aadhaar offline proof and matches your name and date of birth with your institution's record. Your Aadhaar number is never stored; only a hash of the result
+            is written to DRUNIX when the grant activates.
+          </div>
+          {request.identity.simulated && (
+            <div className="callout">
+              <strong>Prototype:</strong> UIDAI is simulated here. Instead of uploading your Aadhaar Paperless Offline e-KYC file or scanning the Secure QR code, use a
+              sample proof signed by the simulated UIDAI. No real Aadhaar data is used.
+              <div className="stack" style={{ marginTop: 10, gap: 6 }}>
+                <label className="check">
+                  <input type="radio" name="aadhaar-sample" checked={scenario === 'MATCH'} onChange={() => setScenario('MATCH')} disabled={busy} />
+                  <span>Sample proof with my details</span>
+                </label>
+                <label className="check">
+                  <input type="radio" name="aadhaar-sample" checked={scenario === 'NAME_MISMATCH'} onChange={() => setScenario('NAME_MISMATCH')} disabled={busy} />
+                  <span>Sample proof of a different person (shows a failed match)</span>
+                </label>
+              </div>
+            </div>
+          )}
+          <label className="check">
+            <input type="checkbox" checked={aadhaarConsent} onChange={(e) => setAadhaarConsent(e.target.checked)} disabled={busy} />
+            <span>
+              I consent to TruScholar verifying my Aadhaar offline, only to confirm my identity for this grant.
+            </span>
+          </label>
+          <div>
+            <button className="btn primary" disabled={!aadhaarConsent || busy} onClick={verifyAadhaar}>
+              {busy ? 'Verifying Aadhaar…' : identity ? 'Verify Aadhaar again' : 'Verify Aadhaar'}
+            </button>
+          </div>
+          {identity && (
+            <div className="stack">
+              {identity.passed ? (
+                <div className="callout good">
+                  <strong>Aadhaar identity verified.</strong> Continue to choose what to share from your wallet.
+                </div>
+              ) : (
+                <div className="callout critical">
+                  <strong>Aadhaar details did not match.</strong> Your grant cannot be activated with this proof. If your details are correct, contact your institution's registrar.
+                </div>
+              )}
+              <ChecksList checks={identity.checks} />
+            </div>
+          )}
         </div>
       )}
 
@@ -239,7 +335,7 @@ export function EligibilityFlow({ grant, credential, onClose, onDone }: { grant:
                   (<Hash value={result.txId} />)
                 </>
               )}
-              . Only a hash of your presentation was written to the ledger.
+              . Only hashes of your presentation and of the Aadhaar check were written to the ledger.
             </div>
           ) : (
             <div className="callout critical">

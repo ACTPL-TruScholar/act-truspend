@@ -110,11 +110,21 @@ export async function startHarness(options = {}) {
   };
 }
 
-/** Runs the student's eligibility journey end to end and returns the verify response. */
-export async function verifyEligibility(student, grantId, disclose = ['enrolmentStatus', 'learningGrantEligible']) {
+/** Aadhaar offline verification with a simulated UIDAI sample proof; returns the identity response. */
+export async function verifyAadhaar(student, grantId, challengeId, scenario = 'MATCH') {
+  const sample = await student.post('/api/student/aadhaar/sample-proof', { scenario });
+  return student.post(`/api/student/grants/${grantId}/eligibility/identity`, { challengeId, aadhaarConsent: true, proof: sample.body.proof });
+}
+
+/**
+ * Runs the student's eligibility journey end to end and returns the verify response. `aadhaar` is the
+ * sample proof scenario for the Aadhaar step, or null to skip that step.
+ */
+export async function verifyEligibility(student, grantId, disclose = ['enrolmentStatus', 'learningGrantEligible'], aadhaar = 'MATCH') {
   const overview = await student.get('/api/student/overview');
   const credentialId = overview.body.wallet.credentials[0].credentialId;
   const request = await student.post(`/api/student/grants/${grantId}/eligibility/request`);
+  if (aadhaar) await verifyAadhaar(student, grantId, request.body.challengeId, aadhaar);
   const presented = await student.post('/api/student/wallet/present', {
     credentialId,
     disclose,

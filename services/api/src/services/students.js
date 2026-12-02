@@ -4,6 +4,9 @@ import { newId } from '../lib/ids.js';
 import { CASE_INSENSITIVE } from '../store/store.js';
 import { idParam, text } from '../routes/middleware.js';
 
+/** Kinds of scholarship a student can hold. The identity credential carries the chosen one. */
+export const SCHOLARSHIP_CATEGORIES = ['General', 'Merit', 'Merit-cum-means', 'Need-based', 'Research fellowship'];
+
 export const createStudentSchema = z.strictObject({
   studentId: idParam,
   givenName: text(1, 80),
@@ -18,8 +21,7 @@ export const createStudentSchema = z.strictObject({
   enrolmentUntil: z.iso.date(),
   enrolmentStatus: z.enum(['ACTIVE', 'SUSPENDED', 'GRADUATED']),
   learningGrantEligible: z.boolean(),
-  cgpa: z.number().min(0).max(10),
-  scholarshipCategory: text(1, 80),
+  scholarshipCategory: z.enum(SCHOLARSHIP_CATEGORIES),
   username: z.string().trim().min(3).max(64).regex(/^[A-Za-z0-9_.-]+$/),
   password: z.string().min(8).max(128),
 }).superRefine((value, ctx) => {

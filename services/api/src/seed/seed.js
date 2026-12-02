@@ -28,7 +28,6 @@ const students = [
     yearOfStudy: 2,
     enrolmentStatus: 'ACTIVE',
     learningGrantEligible: true,
-    cgpa: 8.4,
     scholarshipCategory: 'Merit-cum-means',
   },
   {
@@ -42,7 +41,6 @@ const students = [
     yearOfStudy: 3,
     enrolmentStatus: 'ACTIVE',
     learningGrantEligible: true,
-    cgpa: 7.9,
     scholarshipCategory: 'General',
   },
   {
@@ -56,7 +54,6 @@ const students = [
     yearOfStudy: 1,
     enrolmentStatus: 'ACTIVE',
     learningGrantEligible: false,
-    cgpa: 8.9,
     scholarshipCategory: 'Research fellowship',
   },
 ];

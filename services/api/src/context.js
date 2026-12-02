@@ -7,6 +7,7 @@ import { LocalDrunixLedger } from './ledger/local-drunix.js';
 import { SimulatedUpiRail } from './payments/upi-simulator.js';
 import { seedDemoData } from './seed/seed.js';
 import { AuditService } from './services/audit.js';
+import { SimulatedOvseProvider } from './identity/aadhaar-ovse.js';
 import { GrantService } from './services/grants.js';
 import { MerchantRegistry } from './services/merchants.js';
 import { PaymentService } from './services/payments.js';
@@ -38,7 +39,8 @@ export async function createContext(config, overrides = {}) {
   const mutex = new KeyedMutex();
   const verifierAudience = `${config.publicBaseUrl}/api/verifier`;
 
-  const grants = new GrantService({ store, ledger, wallet, verifier, pseudonyms, mutex, clock, verifierAudience });
+  const ovse = new SimulatedOvseProvider(keys, clock);
+  const grants = new GrantService({ store, ledger, wallet, verifier, pseudonyms, mutex, clock, verifierAudience, ovse });
   const payments = new PaymentService({ store, ledger, guardian, verifier, rail, merchants, pseudonyms, grants, mutex, clock });
   grants.attachPayments(payments);
 
@@ -59,6 +61,7 @@ export async function createContext(config, overrides = {}) {
     audit: new AuditService(store, ledger),
     auth: new AuthService(store, keys.material.sessionSecret, keys.material.demoPassword),
     verifierAudience,
+    ovse,
     close: async () => {
       await ledger.close();
       await store.close();

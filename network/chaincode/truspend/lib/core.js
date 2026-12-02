@@ -57,7 +57,7 @@ const SPECS = {
         consentPolicyHash: v.hash,
     },
     UpdateConsentPolicy: { grantId: v.id, consentVersion: v.consentVersion, consentPolicyHash: v.hash },
-    ActivateGrant: { grantId: v.id, presentationHash: v.hash, issuerDid: v.did, termsHash: v.hash },
+    ActivateGrant: { grantId: v.id, presentationHash: v.hash, issuerDid: v.did, termsHash: v.hash, identityCheck: v.identityCheck },
     RecordDecision: {
         txnRef: v.id,
         grantId: v.id,
@@ -179,6 +179,35 @@ function assertSpendable(grant, amountPaise, now, checkStart) {
 
 // ---- Write functions ----
 
+/**
+ * Sets a PENDING_ELIGIBILITY grant ACTIVE. `input.identityCheck` (Aadhaar OVSE outcome) is present for
+ * every activation since it became required, and absent only when replaying older blocks.
+ */
+async function activateGrant(stub, input) {
+    const grant = await loadGrant(stub, input.grantId);
+    if (grant.status !== 'PENDING_ELIGIBILITY') throw new LedgerError('INVALID_STATE', `grant ${grant.grantId} is ${grant.status}`);
+    const issuer = await readJson(stub, issuerKey(input.issuerDid));
+    if (!issuer || issuer.status !== 'ACTIVE') {
+        throw new LedgerError('ISSUER_NOT_TRUSTED', `issuer ${input.issuerDid} is not an active registered issuer`);
+    }
+    const now = ledgerTime(stub);
+    if (ms(now) >= ms(grant.validUntil)) throw new LedgerError('GRANT_EXPIRED', `grant ${grant.grantId} expired at ${grant.validUntil}`);
+    const updated = {
+        ...grant,
+        status: 'ACTIVE',
+        eligibility: {
+            presentationHash: input.presentationHash,
+            issuerDid: input.issuerDid,
+            ...(input.identityCheck ? { identityCheck: input.identityCheck } : {}),
+            verifiedAt: now,
+        },
+        studentConsent: { termsHash: input.termsHash, acceptedAt: now },
+        updatedAt: now,
+    };
+    await writeJson(stub, grantKey(grant.grantId), updated);
+    return updated;
+}
+
 const handlers = {
     async RegisterIssuer(stub, caller, raw) {
         const role = requireRole(caller, 'RegisterIssuer', ['operator']);
@@ -262,24 +291,7 @@ const handlers = {
 
     async ActivateGrant(stub, caller, raw) {
         requireRole(caller, 'ActivateGrant', ['operator']);
-        const input = parseInput(raw, SPECS.ActivateGrant);
-        const grant = await loadGrant(stub, input.grantId);
-        if (grant.status !== 'PENDING_ELIGIBILITY') throw new LedgerError('INVALID_STATE', `grant ${grant.grantId} is ${grant.status}`);
-        const issuer = await readJson(stub, issuerKey(input.issuerDid));
-        if (!issuer || issuer.status !== 'ACTIVE') {
-            throw new LedgerError('ISSUER_NOT_TRUSTED', `issuer ${input.issuerDid} is not an active registered issuer`);
-        }
-        const now = ledgerTime(stub);
-        if (ms(now) >= ms(grant.validUntil)) throw new LedgerError('GRANT_EXPIRED', `grant ${grant.grantId} expired at ${grant.validUntil}`);
-        const updated = {
-            ...grant,
-            status: 'ACTIVE',
-            eligibility: { presentationHash: input.presentationHash, issuerDid: input.issuerDid, verifiedAt: now },
-            studentConsent: { termsHash: input.termsHash, acceptedAt: now },
-            updatedAt: now,
-        };
-        await writeJson(stub, grantKey(grant.grantId), updated);
-        return updated;
+        return activateGrant(stub, parseInput(raw, SPECS.ActivateGrant));
     },
 
     async RecordDecision(stub, caller, raw) {
@@ -421,4 +433,17 @@ async function query(fn, stub, caller, arg) {
     }
 }
 
-module.exports = { invoke, query, WRITE_FUNCTIONS, QUERY_FUNCTIONS, EVENT_FOR_FN, LedgerError, stableStringify };
+/**
+ * Replays an ActivateGrant block written before the Aadhaar check was required, with the rules of that
+ * time. Only a ledger simulator that rebuilds world state from old blocks needs this; it is not a
+ * contract function, so no client can call it on a DRUNIX network.
+ */
+async function replayLegacyActivation(stub, caller, raw) {
+    requireRole(caller, 'ActivateGrant', ['operator']);
+    const { identityCheck: _required, ...v1 } = SPECS.ActivateGrant;
+    const result = await activateGrant(stub, parseInput(raw, v1));
+    stub.setEvent(EVENT_FOR_FN.ActivateGrant, Buffer.from(JSON.stringify({ eventType: EVENT_FOR_FN.ActivateGrant, txId: stub.getTxID(), timestamp: ledgerTime(stub), data: result })));
+    return result;
+}
+
+module.exports = { invoke, query, replayLegacyActivation, WRITE_FUNCTIONS, QUERY_FUNCTIONS, EVENT_FOR_FN, LedgerError, stableStringify };

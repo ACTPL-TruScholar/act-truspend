@@ -15,7 +15,7 @@ export function Layout({ nav, children }: { nav: { to: string; label: ReactNode;
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="/" aria-label="TruSpend home">
-            <Wordmark size={26} suffix="on DRUNIX" />
+            <Wordmark size={32} suffix="on DRUNIX" />
           </a>
           <nav className="nav" aria-label="Main">
             {nav.map((n) => (
@@ -47,9 +47,9 @@ export function Layout({ nav, children }: { nav: { to: string; label: ReactNode;
       </header>
       <main className="page">{children}</main>
       <footer className="synthetic-note">
-        <LogoMark size={16} />
+        <LogoMark size={22} />
         <span>
-          <strong>TruSpend</strong> · Prototype for the DRUNIX Hackathon 2026 · synthetic data only · payments run on a simulated UPI rail
+          <strong>Tru<span className="brand-name-spend">Spend</span></strong> · Prototype for the DRUNIX Hackathon 2026 · synthetic data only · payments run on a simulated UPI rail
         </span>
       </footer>
     </>

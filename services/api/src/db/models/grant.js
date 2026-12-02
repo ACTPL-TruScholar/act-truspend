@@ -14,6 +14,19 @@ export const verificationCheckSchema = new Schema(
   embeddedOptions,
 );
 
+/** Outcome of the Aadhaar offline verification (OVSE). Nothing from the Aadhaar proof itself is kept. */
+export const identityCheckSchema = new Schema(
+  {
+    method: { type: String, required: true, enum: ['AADHAAR_OVSE'] },
+    provider: requiredString,
+    passed: { type: Boolean, required: true },
+    verifiedAt: timestamp(),
+    resultHash: hexHash,
+    checks: { type: [verificationCheckSchema], required: true },
+  },
+  embeddedOptions,
+);
+
 /** Result of verifying the student's eligibility presentation. */
 const eligibilitySchema = new Schema(
   {
@@ -27,6 +40,8 @@ const eligibilitySchema = new Schema(
     disclosedClaims: { type: Schema.Types.Mixed, required: true },
     presentationHash: hexHash,
     checks: { type: [verificationCheckSchema], required: true },
+    /** Absent on grants activated before Aadhaar verification was required. */
+    identity: { type: identityCheckSchema, default: undefined },
   },
   embeddedOptions,
 );

@@ -13,18 +13,20 @@ The login page lists the four building blocks. The point to make: UPI moves mone
 ## 2. Eligibility with minimum disclosure (2 min) · student `ananya`
 
 1. The grant shows **₹10,000 · Awaiting eligibility**. Click **Verify eligibility**.
-2. The verifier asks for only **enrolment status** and **learning grant eligibility**; the programme is optional. Name, date of birth, student ID, CGPA and scholarship category stay in the wallet.
-3. **Consent notice**: data fiduciary, purpose, what is shared, what is never collected, retention and rights (DPDP Act, 2023). Accept it.
-4. **Verification** shows 11 checks:
+2. **Aadhaar (OVSE)**: give Aadhaar consent and click **Verify Aadhaar**. TruScholar, as the OVSE, checks UIDAI's signature, that the offline proof is under 72 hours old, and that the name and date of birth match the registrar record. UIDAI is simulated in the prototype. Choose **Sample proof of a different person** first to show a failed match, then **Sample proof with my details**. Nothing from Aadhaar is stored, and only a hash of the result goes on DRUNIX.
+3. The verifier asks for only **enrolment status** and **learning grant eligibility**; the programme is optional. Name, date of birth, student ID and scholarship category stay in the wallet.
+4. **Consent notice**: data fiduciary, purpose, what is shared, what is never collected, retention and rights (DPDP Act, 2023). Accept it.
+5. **Verification** shows each check:
    - trusted issuer from the DRUNIX registry;
    - issuer signature;
    - holder binding to this request's nonce;
    - beneficiary match;
    - revocation status list;
    - eligibility criteria;
-   - minimum disclosure.
+   - minimum disclosure;
+   - Aadhaar identity (OVSE).
 
-   The grant becomes **Active**, and only a hash of the presentation goes on the ledger.
+   The grant becomes **Active**, and only hashes of the presentation and of the Aadhaar check go on the ledger.
 
 ## 3. Purpose-bound payments (2 min) · student `ananya`
 

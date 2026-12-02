@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { GRANT_CATEGORIES } from '../domain/categories.js';
+import { SAMPLE_SCENARIOS } from '../identity/aadhaar-ovse.js';
 import { forbidden, notFound } from '../lib/errors.js';
 import { VPA_PATTERN } from '../payments/upi-simulator.js';
 import { grantView, transactionView } from '../services/views.js';
@@ -18,6 +19,16 @@ const verifySchema = z.strictObject({
   presentation: z.string().min(10).max(20_000),
   consentAccepted: z.boolean(),
   termsHash: z.string().regex(/^[a-f0-9]{64}$/),
+});
+
+const identitySchema = z.strictObject({
+  challengeId: idParam,
+  aadhaarConsent: z.boolean(),
+  proof: z.string().min(10).max(20_000),
+});
+
+const sampleProofSchema = z.strictObject({
+  scenario: z.enum(SAMPLE_SCENARIOS).default('MATCH'),
 });
 
 const paymentSchema = z.strictObject({
@@ -73,6 +84,22 @@ export function studentRoutes(ctx) {
   router.post('/grants/:grantId/eligibility/request', async (req, res) => {
     const { user } = await student(res);
     res.json(await ctx.grants.requestEligibility(user, parse(idParam, req.params.grantId)));
+  });
+
+  // Aadhaar offline verification (OVSE) of the beneficiary, required before every activation.
+  router.post('/grants/:grantId/eligibility/identity', async (req, res) => {
+    const { user } = await student(res);
+    const body = parse(identitySchema, req.body);
+    res.json({ identity: await ctx.grants.verifyIdentity(user, parse(idParam, req.params.grantId), body) });
+  });
+
+  // Prototype only: a sample Aadhaar offline proof signed by the simulated UIDAI, in place of the
+  // student downloading one from UIDAI. Not available with a real UIDAI provider.
+  router.post('/aadhaar/sample-proof', async (req, res) => {
+    const { record } = await student(res);
+    if (ctx.ovse.id !== 'SIMULATED') throw notFound('Sample Aadhaar proofs exist only with the simulated UIDAI');
+    const { scenario } = parse(sampleProofSchema, req.body ?? {});
+    res.json({ proof: ctx.ovse.createSampleProof(record, scenario), simulated: true, scenario });
   });
 
   // The wallet is simulated server-side for the prototype; see vc/wallet.js.

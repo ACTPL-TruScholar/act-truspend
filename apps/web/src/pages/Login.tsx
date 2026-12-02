@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../auth';
 import { LogoMark, Wordmark } from '../components/Brand';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { ErrorNote } from '../components/ui';
+import { ErrorNote, PasswordInput } from '../components/ui';
 
 const PERSONAS = [
   { username: 'ananya', name: 'Ananya Rao', initials: 'AR', kind: 'student', role: 'Student · eligible, grant awaiting activation' },
@@ -47,7 +47,10 @@ export function Login() {
   return (
     <div className="login-wrap">
       <section className="login-hero">
-        <Wordmark size={44} onDark />
+        {/* On a light chip, so the name looks exactly as it does in the sign-in card. */}
+        <span className="login-brand-chip">
+          <Wordmark size={40} />
+        </span>
         <div>
           <h1>Verified identity. Intelligent consent. Purpose-bound payments.</h1>
           <p style={{ marginTop: 12 }}>
@@ -68,9 +71,11 @@ export function Login() {
         <ThemeToggle />
         <form className="card login-card stack" onSubmit={submit}>
           <div className="login-card-head">
-            <LogoMark size={36} />
+            <LogoMark size={54} />
             <div>
-              <h2>Sign in to TruSpend</h2>
+              <h2>
+                <span className="login-title-lead">Sign in to</span> Tru<span className="brand-name-spend">Spend</span>
+              </h2>
               <p className="small muted">Enter your student login, or choose a demo account below.</p>
             </div>
           </div>
@@ -102,7 +107,7 @@ export function Login() {
           </label>
           <label className="field">
             <span>Password</span>
-            <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             <small>New students: use the password your institution provided. Demo accounts use the configured demo password.</small>
           </label>
           <ErrorNote error={error} />

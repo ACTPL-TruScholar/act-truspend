@@ -23,7 +23,6 @@ export const studentSchema = new Schema(
     enrolmentStatus: { type: String, required: true, enum: ['ACTIVE', 'SUSPENDED', 'GRADUATED'] },
     /** Set by the registrar; the grant's eligibility credential carries it. */
     learningGrantEligible: { type: Boolean, required: true },
-    cgpa: { type: Number, required: true, min: 0, max: 10 },
     scholarshipCategory: requiredString,
   },
   { ...modelOptions, collection: 'students' },

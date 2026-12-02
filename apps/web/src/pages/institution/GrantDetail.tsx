@@ -81,6 +81,11 @@ export function GrantDetail() {
             {grant.eligibility ? (
               <div className="stack">
                 <p className="small subtle">Verified {formatDateTime(grant.eligibility.verifiedAt)} from a credential issued by <code>{grant.eligibility.issuerDid}</code>.</p>
+                {grant.eligibility.identity && (
+                  <p className="small subtle">
+                    Aadhaar identity verified offline (OVSE{grant.eligibility.identity.provider === 'SIMULATED' ? ', simulated UIDAI' : ''}) {formatDateTime(grant.eligibility.identity.verifiedAt)} · result hash on DRUNIX <Hash value={grant.eligibility.identity.resultHash} />
+                  </p>
+                )}
                 <div>
                   <div className="section-title">Shared by the student</div>
                   <dl className="kv">

@@ -4,6 +4,7 @@ import { consentTerms, TERMS_VERSION } from '../consent/terms.js';
 import { badRequest, conflict, notFound, unprocessable } from '../lib/errors.js';
 import { addMonths } from '../lib/format.js';
 import { newId } from '../lib/ids.js';
+import { checkAadhaarProof, IDENTITY_METHOD, MAX_PROOF_AGE_HOURS } from '../identity/aadhaar-ovse.js';
 import { logger } from '../lib/logger.js';
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
@@ -207,7 +208,57 @@ export class GrantService {
         ...eligibility.optionalClaims.map((name) => ({ name, required: false, purpose: CLAIM_PURPOSES[name] ?? '' })),
       ],
       terms: await this.terms(grant),
+      // Every activation needs Aadhaar offline verification (OVSE) of the beneficiary first.
+      identity: {
+        required: true,
+        method: IDENTITY_METHOD,
+        provider: this.d.ovse.id,
+        simulated: this.d.ovse.id === 'SIMULATED',
+        maxProofAgeHours: MAX_PROOF_AGE_HOURS,
+      },
     };
+  }
+
+  /** Open (unused, unexpired) challenge of this grant's beneficiary, or a CHALLENGE_INVALID error. */
+  async openChallenge(grant, challengeId, now) {
+    const challenge = await this.d.store.get('challenges', challengeId);
+    if (
+      !challenge ||
+      challenge.grantId !== grant.id ||
+      challenge.studentId !== grant.studentId ||
+      challenge.usedAt ||
+      Date.parse(challenge.expiresAt) <= now.getTime()
+    ) {
+      throw unprocessable('CHALLENGE_INVALID', 'This verification request has expired or was already used. Please start again.');
+    }
+    return challenge;
+  }
+
+  /**
+   * Aadhaar offline verification (OVSE) of the beneficiary for one eligibility challenge. The proof is
+   * checked against the registrar's student record and then discarded; the challenge keeps only the
+   * outcome and its hash, which activation writes to DRUNIX.
+   */
+  async verifyIdentity(actor, grantId, input) {
+    return this.d.mutex.run(grantId, async () => {
+      const grant = await this.getForStudent(actor, grantId);
+      if (grant.status !== 'PENDING_ELIGIBILITY') throw conflict('Eligibility has already been settled for this grant');
+      if (!input.aadhaarConsent) throw unprocessable('CONSENT_REQUIRED', 'Please consent to Aadhaar offline verification to continue.');
+      const now = this.d.clock();
+      const challenge = await this.openChallenge(grant, input.challengeId, now);
+      const student = await this.d.store.get('students', grant.studentId);
+      if (!student) throw notFound('Student record not found');
+      const identityCheck = checkAadhaarProof({
+        provider: this.d.ovse,
+        proof: input.proof,
+        student,
+        now,
+        bindTo: { grantId, challengeId: challenge.id },
+      });
+      await this.d.store.update('challenges', challenge.id, (c) => ({ ...c, identityCheck }));
+      logger.info('Aadhaar offline verification', { grantId, passed: identityCheck.passed, provider: identityCheck.provider });
+      return identityCheck;
+    });
   }
 
   async verifyEligibility(actor, grantId, input) {
@@ -216,16 +267,7 @@ export class GrantService {
       if (grant.status !== 'PENDING_ELIGIBILITY') throw conflict('Eligibility has already been settled for this grant');
 
       const now = this.d.clock();
-      const challenge = await this.d.store.get('challenges', input.challengeId);
-      if (
-        !challenge ||
-        challenge.grantId !== grantId ||
-        challenge.studentId !== grant.studentId ||
-        challenge.usedAt ||
-        Date.parse(challenge.expiresAt) <= now.getTime()
-      ) {
-        throw unprocessable('CHALLENGE_INVALID', 'This verification request has expired or was already used. Please start again.');
-      }
+      const challenge = await this.openChallenge(grant, input.challengeId, now);
       // Consume the challenge atomically: of two concurrent requests, only one sees it unused.
       await this.d.store.update('challenges', challenge.id, (c) => {
         if (c.usedAt)
@@ -247,6 +289,19 @@ export class GrantService {
         optionalClaims: eligibility.optionalClaims,
         expectedSubjectDid: (await this.d.wallet.holder(grant.studentId)).did,
       });
+      const identity = challenge.identityCheck;
+      const identityPassed = identity?.passed === true;
+      verification.checks.push({
+        id: 'aadhaarIdentity',
+        label: 'Aadhaar identity (OVSE)',
+        passed: identityPassed,
+        detail: !identity
+          ? 'Aadhaar offline verification was not completed'
+          : identityPassed
+            ? `Beneficiary verified by Aadhaar offline verification${identity.provider === 'SIMULATED' ? ' (simulated UIDAI)' : ''}`
+            : 'Aadhaar details did not match the registrar record',
+      });
+      verification.verified = verification.verified && identityPassed;
       if (!verification.verified) {
         logger.info('Eligibility verification failed', { grantId, failed: verification.checks.filter((c) => !c.passed).map((c) => c.id) });
         throw unprocessable('ELIGIBILITY_NOT_VERIFIED', 'Eligibility could not be verified.', { verification });
@@ -257,6 +312,7 @@ export class GrantService {
         presentationHash: verification.presentationHash,
         issuerDid: verification.issuerDid,
         termsHash: terms.hash,
+        identityCheck: { method: identity.method, provider: identity.provider, resultHash: identity.resultHash, verifiedAt: identity.verifiedAt },
       });
       const issued = await this.d.store.findOne('issuedCredentials', { credentialUrn: verification.credentialId });
       const updated = await this.d.store.update('grants', grantId, (g) => ({
@@ -272,6 +328,7 @@ export class GrantService {
           disclosedClaims: verification.disclosedClaims,
           presentationHash: verification.presentationHash,
           checks: verification.checks,
+          identity,
         },
         studentConsent: { termsVersion: TERMS_VERSION, termsHash: terms.hash, acceptedAt: tx.timestamp },
         updatedAt: tx.timestamp,

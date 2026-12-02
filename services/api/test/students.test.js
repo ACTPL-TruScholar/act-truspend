@@ -19,7 +19,7 @@ describe('student registration and BBS credentials', () => {
     dateOfBirth: '2005-04-18', phone: '+91 9876543210', programme: 'B.Tech Computer Science',
     department: 'Computer Science', yearOfStudy: 2, enrolmentFrom: '2024-08-01',
     enrolmentUntil: `${new Date().getUTCFullYear() + 3}-07-31`, enrolmentStatus: 'ACTIVE',
-    learningGrantEligible: true, cgpa: 8.25, scholarshipCategory: 'Merit', username: 'asha.sharma', password,
+    learningGrantEligible: true, scholarshipCategory: 'Merit', username: 'asha.sharma', password,
   });
 
   before(async () => {
@@ -51,7 +51,8 @@ describe('student registration and BBS credentials', () => {
     assert.equal(credential.verifiableCredential.proof.cryptosuite, 'bbs-2023');
     assert.equal(credential.verifiableCredential.credentialSubject.email, input().email);
     assert.equal(credential.verifiableCredential.credentialSubject.enrolmentUntil, input().enrolmentUntil);
-    assert.equal(credential.verifiableCredential.credentialSubject.cgpa, input().cgpa);
+    assert.equal(credential.verifiableCredential.credentialSubject.scholarshipCategory, input().scholarshipCategory);
+    assert.equal('cgpa' in credential.verifiableCredential.credentialSubject, false);
     assert.equal(credential.verifiableCredential.credentialSubject.phone, input().phone);
     assert.ok(!JSON.stringify(body).includes('secretKeyMultibase'));
     const account = await h.ctx.store.findOne('users', { studentId: student.id });
@@ -83,7 +84,7 @@ describe('student registration and BBS credentials', () => {
   it('rejects invalid dates, invalid identity details and attempts to choose another institution', async () => {
     for (const override of [
       { enrolmentUntil: '2020-01-01' }, { enrolmentFrom: '2035-01-01', enrolmentUntil: '2034-01-01' },
-      { dateOfBirth: '2005-02-30' }, { email: 'invalid' }, { cgpa: 11 }, { password: 'short' },
+      { dateOfBirth: '2005-02-30' }, { email: 'invalid' }, { yearOfStudy: 11 }, { scholarshipCategory: '0' }, { password: 'short' },
       { institutionId: 'INST-OTHER' },
     ]) assert.equal((await admin.post('/api/institution/students', { ...input(), ...override })).status, 400);
   });

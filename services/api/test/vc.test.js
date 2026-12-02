@@ -38,7 +38,6 @@ async function setup() {
     yearOfStudy: 2,
     enrolmentStatus: 'ACTIVE',
     learningGrantEligible: true,
-    cgpa: 8,
     scholarshipCategory: 'General',
   });
   const ledger = await LocalDrunixLedger.open({
@@ -92,20 +91,20 @@ describe('SD-JWT verifiable credentials', () => {
     assert.deepEqual(failed(result), []);
     assert.equal(result.verified, true);
     assert.deepEqual(result.disclosedClaims, { enrolmentStatus: 'ACTIVE', learningGrantEligible: true });
-    // Name, date of birth, CGPA etc. never left the wallet.
+    // Name, date of birth, scholarship category etc. never left the wallet.
     assert.equal(splitSdJwt(presentation).disclosures.length, 2);
   });
 
   it('discards claims the verifier did not ask for', async () => {
     const { wallet, verifier, record, request } = await setup();
-    const presentation = await wallet.present('STU-1', record.id, ['enrolmentStatus', 'learningGrantEligible', 'cgpa', 'dateOfBirth'], {
+    const presentation = await wallet.present('STU-1', record.id, ['enrolmentStatus', 'learningGrantEligible', 'scholarshipCategory', 'dateOfBirth'], {
       nonce: NONCE,
       audience: AUDIENCE,
     });
     const result = await verifier.verify(presentation, request);
     assert.equal(result.verified, true);
     assert.deepEqual(Object.keys(result.disclosedClaims).sort(), ['enrolmentStatus', 'learningGrantEligible']);
-    assert.deepEqual(result.discardedClaims.sort(), ['cgpa', 'dateOfBirth']);
+    assert.deepEqual(result.discardedClaims.sort(), ['dateOfBirth', 'scholarshipCategory']);
   });
 
   it('fails when a required claim is withheld', async () => {

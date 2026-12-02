@@ -31,10 +31,12 @@ sequenceDiagram
   API->>L: CreateGrant(beneficiaryRef, amount, validity, policyHash)
   S->>API: Request eligibility challenge
   API-->>S: nonce, audience, requested claims, consent notice
+  S->>API: Aadhaar offline proof (UIDAI-signed) + Aadhaar consent
+  API->>API: OVSE: UIDAI signature, proof age, name and DOB match registrar record; keep only result hash
   S->>API: BBS derived credential (2 claims) + holder binding + consent accepted
   API->>L: GetIssuer(did): trusted key
   API->>API: Verify signature, disclosures, key binding, status list, criteria
-  API->>L: ActivateGrant(presentationHash, issuerDid, termsHash)
+  API->>L: ActivateGrant(presentationHash, issuerDid, termsHash, identityCheck)
   S->>API: Pay ₹2,000 to merchant VPA
   API->>API: Consent rules (purpose, limits, balance, credential status)
   API->>G: Transaction features (no identity)

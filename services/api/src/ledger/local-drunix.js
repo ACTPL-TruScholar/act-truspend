@@ -5,7 +5,7 @@ import path from 'node:path';
 import { hashRecord, sha256Hex } from '../lib/canonical.js';
 import { signBytes, toPublicJwk, verifyBytes } from '../lib/keys.js';
 import { logger } from '../lib/logger.js';
-import { invokeChaincode, queryChaincode } from './chaincode.js';
+import { invokeChaincode, queryChaincode, replayLegacyActivation } from './chaincode.js';
 
 const GENESIS_PREV_HASH = '0'.repeat(64);
 
@@ -279,7 +279,13 @@ export class LocalDrunixLedger {
         // the replay input; the original block, hashes and endorsement stay untouched.
         const args = block.tx.fn === 'RegisterIssuer' && !Object.hasOwn(block.tx.args, 'bbsPublicKeyMultibase')
           ? { ...block.tx.args, bbsPublicKeyMultibase: null } : block.tx.args;
-        await invokeChaincode(block.tx.fn, stub, block.tx.creator, JSON.stringify(args));
+        // Activations from before the Aadhaar (OVSE) check was required are replayed with the rules of
+        // that time, so those grants stay ACTIVE and no identity check is invented for them.
+        if (block.tx.fn === 'ActivateGrant' && !Object.hasOwn(args, 'identityCheck')) {
+          await replayLegacyActivation(stub, block.tx.creator, JSON.stringify(args));
+        } else {
+          await invokeChaincode(block.tx.fn, stub, block.tx.creator, JSON.stringify(args));
+        }
         this.applyWrites(stub.writes, block.tx.txId, block.timestamp);
       } catch (err) {
         logger.warn('Local ledger replay failed for block', { blockNumber: i, error: err.message });

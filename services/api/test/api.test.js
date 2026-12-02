@@ -58,6 +58,7 @@ describe('TruSpend API end to end', () => {
     assert.deepEqual(res.body.grant.eligibility.disclosedClaims, { enrolmentStatus: 'ACTIVE', learningGrantEligible: true });
     const onChain = await h.ctx.ledger.query('GetGrant', grantId);
     assert.equal(onChain.status, 'ACTIVE');
+    assert.equal(onChain.eligibility.identityCheck.method, 'AADHAAR_OVSE');
     // Nothing personal on the ledger.
     const chain = JSON.stringify(await h.ctx.ledger.listEvents());
     for (const pii of ['Ananya', 'Rao', 'STU-1001', 'ananya.rao', '2005-03-14']) assert.ok(!chain.includes(pii), `ledger contains ${pii}`);
