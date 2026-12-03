@@ -21,6 +21,24 @@ Tracks: Financial Inclusion (primary), AI & Fraud Detection, Real-Time Payments.
 
 > Prototype with **synthetic data only**. No real students, institutions, merchants or payments are involved.
 
+## Live demo
+
+**Demo link:** <https://api.testspend.truscholar.io/login>
+
+All demo accounts use the password **`12345678`**. On the sign-in page, click an account to fill in its username.
+
+| Username | Role | Try this |
+|---|---|---|
+| `ananya` | Student, eligible, grant awaiting activation | Verify eligibility (Aadhaar OVSE + Verifiable Credential), accept consent, make payments |
+| `kabir` | Student, eligible, no grant yet | Student view before a grant is issued |
+| `meera` | Student, not eligible | Eligibility check fails, so the grant cannot be activated |
+| `admin.dit` | Institution: Grants Office, Demo Institute of Technology | Issue grants, set spending rules, review flagged payments |
+| `auditor` | Sponsor: Demo Learning Foundation | Read-only audit of grants and the shared ledger |
+
+The step-by-step walkthrough is in [docs/demo-script.md](docs/demo-script.md).
+
+The hosted demo records to the DRUNIX ledger simulator, which runs the same chaincode as the network. To run on the DRUNIX network itself, see [On the DRUNIX network](#on-the-drunix-network). Aadhaar verification and UPI are simulated.
+
 ## Quick start
 
 Prerequisites:
