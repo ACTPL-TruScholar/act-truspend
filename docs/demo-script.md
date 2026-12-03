@@ -30,7 +30,9 @@ The login page lists the four building blocks. The point to make: UPI moves mone
 
 ## 3. Purpose-bound payments (2 min) · student `ananya`
 
-1. Pay **₹2,000 to LearnSphere Online Academy** (online course). It is **approved** and paid over the simulated UPI rail, with an RRN shown. The balance drops to **₹8,000**.
+Each **Pay** first runs the grant rules and AI-Powered Risk Intelligence without recording anything, then asks the student to confirm: **Confirm and pay** when no risk is found, or **Send for approval** / **Send for review** with the risk score and the reason. A refused payment needs no confirmation; it is recorded on DRUNIX straight away.
+
+1. Pay **₹2,000 to LearnSphere Online Academy** (online course). The confirmation shows "No risk found" and the AI risk score; choose **Confirm and pay**. It is **approved** and paid over the simulated UPI rail, with an RRN shown. The balance drops to **₹8,000**.
 2. Pay **₹1,500 to Gadget Galaxy Electronics**. It is **rejected**: "Merchant does not match the permitted grant purpose." AI-Powered Risk Intelligence is not consulted, because the rules are final.
 3. Pay **₹1,200 to SkillUp Edu Hub** (unverified, registered 12 days ago). It is sent to a person in either case:
    - Within 5 minutes of the previous payment, AI-Powered Risk Intelligence adds `RAPID_REPEAT` and the risk is about 68/100, so it is **Flagged**.

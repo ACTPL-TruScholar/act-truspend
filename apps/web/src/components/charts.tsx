@@ -70,7 +70,7 @@ export function BalanceBar({ total, utilised, held, available }: { total: number
 }
 
 /** Magnitude by category: one sequential hue, value at the bar tip, zero baseline. */
-export function CategoryBars({ rows }: { rows: { label: string; value: number; count: number }[] }) {
+export function CategoryBars({ rows, unit = 'payment' }: { rows: { label: string; value: number; count: number }[]; unit?: 'payment' | 'grant' }) {
   const { bind, node } = useTooltip();
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
@@ -84,8 +84,8 @@ export function CategoryBars({ rows }: { rows: { label: string; value: number; c
             <div
               className="hbar"
               style={{ width: `calc((100% - 90px) * ${r.value / max})` }}
-              aria-label={`${r.label}: ${formatInr(r.value)} across ${r.count} payment(s)`}
-              {...bind(formatInr(r.value), `${r.label} · ${r.count} payment${r.count === 1 ? '' : 's'}`)}
+              aria-label={`${r.label}: ${formatInr(r.value)} across ${r.count} ${unit}(s)`}
+              {...bind(formatInr(r.value), `${r.label} · ${r.count} ${unit}${r.count === 1 ? '' : 's'}`)}
             />
             <span className="hbar-value">{formatInr(r.value)}</span>
           </div>

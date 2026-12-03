@@ -414,7 +414,22 @@ html:has(.login-wrap) body {
     gap: 12px;
   }
 }
+/* Institution overview: granted, utilised and decisions side by side on wide screens. */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1279px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview-grid > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
 @media (max-width: 900px) {
+  .overview-grid,
   .grid-2,
   .grid-3,
   .grid-main {
@@ -1424,10 +1439,24 @@ pre.json {
   font-size: 0.78rem;
   font-weight: 400;
 }
+/* Demo accounts on the sign-in card, grouped by who they are. */
+.persona-group {
+  display: grid;
+  gap: 6px;
+}
+.persona-group + .persona-group {
+  margin-top: 4px;
+}
+.persona-group-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding-left: 2px;
+}
 /* A larger sign-in card: wider, more padding and every text size stepped up. */
 .login-card {
   max-width: 520px;
-  padding: 36px;
+  padding: 32px 36px;
   font-size: 1.1rem;
 }
 .login-card .login-card-head {
@@ -1443,9 +1472,12 @@ pre.json {
 .login-card .section-title {
   font-size: 0.85rem;
 }
+.login-card .persona-group-label {
+  font-size: 0.8rem;
+}
 .login-card .persona {
   grid-template-columns: 42px minmax(0, 1fr) auto;
-  padding: 12px 14px;
+  padding: 10px 14px;
 }
 .login-card .avatar {
   width: 42px;
@@ -1519,4 +1551,28 @@ pre.json {
 .claim .claim-purpose {
   font-size: 0.8rem;
   color: var(--muted);
+}
+/* Demo data picker at the top of the add-student form. */
+.demo-fill {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--page);
+}
+/* Payment confirmation after the checks run. */
+.confirm-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.confirm-amount {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.confirm-why {
+  margin: 8px 0 0;
+  padding-left: 18px;
 }

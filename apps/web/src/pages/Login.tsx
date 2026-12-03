@@ -13,6 +13,12 @@ const PERSONAS = [
   { username: 'auditor', name: 'Demo Learning Foundation', initials: 'LF', kind: 'auditor', role: 'Sponsor · audits the shared ledger' },
 ];
 
+const PERSONA_GROUPS = [
+  { kind: 'student', label: 'Students' },
+  { kind: 'institution', label: 'University' },
+  { kind: 'auditor', label: 'Auditor' },
+];
+
 const PILLARS = [
   { title: 'Verified identity & eligibility', text: 'Aadhaar offline verification (OVSE) confirms the student; Verifiable Credentials prove eligibility while revealing only what the grant needs.' },
   { title: 'Programmable consent', text: 'Purposes, limits, validity and approval rules travel with every grant.' },
@@ -79,26 +85,33 @@ export function Login() {
               <p className="small muted">Enter your student login, or choose a demo account below.</p>
             </div>
           </div>
-          <div className="section-title">Demo accounts</div>
-          <div className="stack" style={{ gap: 8 }} role="radiogroup" aria-label="Demo account">
-            {PERSONAS.map((p) => (
-              <button
-                type="button"
-                key={p.username}
-                role="radio"
-                aria-checked={username === p.username}
-                className={`persona ${username === p.username ? 'selected' : ''}`}
-                onClick={() => setUsername(p.username)}
-              >
-                <span className={`avatar ${p.kind}`} aria-hidden>
-                  {p.initials}
-                </span>
-                <span className="persona-text">
-                  {p.name}
-                  <small>{p.role}</small>
-                </span>
-                <code className="persona-user">{p.username}</code>
-              </button>
+          <div className="section-title" id="login-as">Login as</div>
+          <div className="stack" style={{ gap: 8 }} role="radiogroup" aria-labelledby="login-as">
+            {PERSONA_GROUPS.map((g) => (
+              <div className="persona-group" key={g.kind} role="group" aria-labelledby={`login-as-${g.kind}`}>
+                <div className="persona-group-label" id={`login-as-${g.kind}`}>
+                  {g.label}
+                </div>
+                {PERSONAS.filter((p) => p.kind === g.kind).map((p) => (
+                  <button
+                    type="button"
+                    key={p.username}
+                    role="radio"
+                    aria-checked={username === p.username}
+                    className={`persona ${username === p.username ? 'selected' : ''}`}
+                    onClick={() => setUsername(p.username)}
+                  >
+                    <span className={`avatar ${p.kind}`} aria-hidden>
+                      {p.initials}
+                    </span>
+                    <span className="persona-text">
+                      {p.name}
+                      <small>{p.role}</small>
+                    </span>
+                    <code className="persona-user">{p.username}</code>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
           <label className="field">

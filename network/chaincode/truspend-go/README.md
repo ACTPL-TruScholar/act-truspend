@@ -24,15 +24,15 @@ No personal data goes on the ledger: only references, SHA-256 hashes, amounts in
 
 Default (patched) dependency set:
 
-- `go 1.25.0` in `go.mod`.
+- `go 1.26.0` in `go.mod`.
 - `fabric-contract-api-go/v2 v2.2.2`. This pulls in `fabric-chaincode-go/v2 v2.3.1-0.20260319210430-56968fdc7833`, a pre-release pseudo-version that contract-api v2.2.2 itself requires.
-- `google.golang.org/grpc v1.83.2` and `golang.org/x/net v0.58.0`.
+- `google.golang.org/grpc v1.83.2` and `golang.org/x/net v0.62.0` (v0.60.0 and later fix the HTTP/2 and HTML advisories in x/net; they need go 1.26).
 - `govulncheck` reports no vulnerabilities for this set.
 
 Where it runs:
 
 - **CCaaS (option B, recommended):** works on every Fabric 2.5 peer. The `Dockerfile` builds with its own Go toolchain (`golang:1.27-alpine`, which must be at least the `go` directive), so the Go version in the peer's ccenv does not matter.
-- **Peer-launched (option A):** needs Fabric ≥ 2.5.14, whose ccenv ships Go 1.25.2 or newer. Older ccenv images cannot build a `go 1.25.0` module without downloading a toolchain.
+- **Peer-launched (option A):** needs a ccenv with Go 1.26 or newer. No Fabric 2.5 ccenv ships Go 1.26, so use CCaaS (option B), or vendor and build against a ccenv that has it.
 
 Contract-api v2.2.3 (the latest) needs go 1.26.7, which no Fabric 2.5 ccenv ships, so it is not used.
 

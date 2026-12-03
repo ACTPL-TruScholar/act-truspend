@@ -97,6 +97,10 @@ export const errorHandler = (err, req, res, _next) => {
     res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' } });
     return;
   }
+  if (type === 'encoding.unsupported' || type === 'charset.unsupported') {
+    res.status(415).json({ error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Send the request body as uncompressed UTF-8 JSON' } });
+    return;
+  }
   logger.error('Unhandled error', { method: req.method, path: req.path, error: err.message, stack: err.stack });
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } });
 };

@@ -42,11 +42,15 @@ export class AuditService {
       availablePaise: sum((g) => (g.status === 'ACTIVE' ? g.amountPaise - g.utilisedPaise - g.heldPaise : 0)),
       byCategory: GRANT_CATEGORIES.map((category) => {
         const inCategory = completed.filter((t) => t.category === category);
+        // A grant's amount is shared by its purposes, so this is the most each purpose may use, not a split.
+        const allowing = grants.filter((g) => g.policy.permittedCategories.includes(category));
         return {
           category,
           label: CATEGORY_LABELS[category],
           utilisedPaise: inCategory.reduce((s, t) => s + t.amountPaise, 0),
           count: inCategory.length,
+          grantedPaise: allowing.reduce((s, g) => s + Math.min(g.amountPaise, g.policy.categoryLimitsPaise?.[category] ?? g.amountPaise), 0),
+          grants: allowing.length,
         };
       }),
       decisions,

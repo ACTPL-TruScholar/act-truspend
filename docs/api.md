@@ -35,6 +35,7 @@ Errors look like `{ "error": { "code": "…", "message": "…", "details": … }
 | POST | `/student/aadhaar/sample-proof` | Prototype only (simulated UIDAI): `{ scenario: MATCH \| NAME_MISMATCH \| DOB_MISMATCH \| STALE }` → `{ proof }`, a sample offline proof signed by the simulated UIDAI |
 | POST | `/student/wallet/present` | `{ credentialId, disclose[], nonce, audience }` → `{ presentation }` (simulated wallet) |
 | POST | `/student/grants/:grantId/eligibility/verify` | `{ challengeId, presentation, consentAccepted, termsHash }` → `{ grant, verification }`; on failure: 422 `ELIGIBILITY_NOT_VERIFIED` with `details.verification.checks` |
+| POST | `/student/grants/:grantId/payments/preview` | Same body → 200 `{ preview: { outcome, summary, reasons, risk, merchant, … } }`. Runs the rules and AI-Powered Risk Intelligence only: nothing is recorded on DRUNIX or paid |
 | POST | `/student/grants/:grantId/payments` | `{ merchantVpa, amountPaise, category, note? }` → 201 `{ transaction, grant }` |
 | POST | `/student/grants/:grantId/withdraw-consent` | Closes the grant (or declines a pending one) |
 

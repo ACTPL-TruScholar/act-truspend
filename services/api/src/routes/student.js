@@ -121,6 +121,13 @@ export function studentRoutes(ctx) {
     res.json({ grant: grantView(grant, await ctx.grants.institution(grant.institutionId), ctx.clock()), verification });
   });
 
+  // Runs the checks without recording or paying, so the student can confirm first.
+  router.post('/grants/:grantId/payments/preview', async (req, res) => {
+    const { user } = await student(res);
+    const body = parse(paymentSchema, req.body);
+    res.json({ preview: await ctx.payments.preview(user, parse(idParam, req.params.grantId), body) });
+  });
+
   router.post('/grants/:grantId/payments', async (req, res) => {
     const { user } = await student(res);
     const body = parse(paymentSchema, req.body);

@@ -64,7 +64,13 @@ export function Overview() {
         />
       </div>
 
-      <div className="grid-2" style={{ marginBottom: 16 }}>
+      <div className="overview-grid" style={{ marginBottom: 16 }}>
+        <Card title="Granted by purpose" subtitle={`Most each purpose may use across ${summary.grants.total} grant${summary.grants.total === 1 ? '' : 's'}`}>
+          <CategoryBars unit="grant" rows={summary.byCategory.map((c) => ({ label: c.label, value: c.grantedPaise, count: c.grants }))} />
+          <p className="small muted" style={{ marginTop: 12 }}>
+            Purposes share each grant's amount, so these can add up to more than the {formatInrCompact(summary.committedPaise)} committed.
+          </p>
+        </Card>
         <Card title="Utilisation by purpose" subtitle="Completed payments across all grants">
           <CategoryBars rows={summary.byCategory.map((c) => ({ label: c.label, value: c.utilisedPaise, count: c.count }))} />
         </Card>
