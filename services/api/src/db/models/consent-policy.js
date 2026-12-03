@@ -39,9 +39,9 @@ export const consentPolicySchema = new Schema(
     merchantRule: { type: String, required: true, enum: ['VERIFIED_ONLY', 'REVIEW_UNVERIFIED'] },
     blockedMerchantIds: { type: [String], required: true },
     maxTransactionsPerDay: { type: Number, required: true, min: 1 },
-    /** GuardianAI risk score at or above which a payment needs institutional approval. */
+    /** AI risk score at or above which a payment needs institutional approval. */
     riskApprovalThreshold: { type: Number, required: true, min: 0, max: 100 },
-    /** GuardianAI risk score at or above which a payment is flagged as suspicious. */
+    /** AI risk score at or above which a payment is flagged as suspicious. */
     riskFlagThreshold: { type: Number, required: true, min: 0, max: 100 },
     eligibility: { type: eligibilityRequirementsSchema, required: true },
   },

@@ -22,7 +22,7 @@ export function Approvals() {
       <div className="page-header">
         <div>
           <h1>Approvals</h1>
-          <p>Payments flagged by GuardianAI or held by the grant rules. The amount is on hold until you decide.</p>
+          <p>Payments flagged by AI-Powered Risk Intelligence or held by the grant rules. The amount is on hold until you decide.</p>
         </div>
       </div>
       <ErrorNote error={error} />

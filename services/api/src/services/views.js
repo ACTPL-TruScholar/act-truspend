@@ -28,6 +28,9 @@ export function grantView(grant, institution, now, student) {
           issuerDid: grant.eligibility.issuerDid,
           disclosedClaims: grant.eligibility.disclosedClaims,
           checks: grant.eligibility.checks,
+          identity: grant.eligibility.identity
+            ? { method: grant.eligibility.identity.method, provider: grant.eligibility.identity.provider, verifiedAt: grant.eligibility.identity.verifiedAt, resultHash: grant.eligibility.identity.resultHash }
+            : null,
         }
       : null,
     studentConsent: grant.studentConsent ?? null,

@@ -7,7 +7,12 @@ dist/
 .DS_Store
 coverage/
 docs/*.pdf
+# Presentation decks stay local: never committed, never deployed
+docs/*.ppt
 docs/*.pptx
+docs/*.pptm
+docs/*.potx
+docs/*.ppsx
 
 # Local runtime data: generated keys, off-chain store and the local DRUNIX ledger
 services/api/.data/

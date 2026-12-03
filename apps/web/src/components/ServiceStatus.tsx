@@ -17,8 +17,8 @@ export function ServiceStatus() {
     ? [
         { name: data.ledger.mode === 'fabric' ? 'DRUNIX network' : 'DRUNIX (local simulator)', detail: data.ledger.network, up: data.ledger.reachable },
         { name: 'Database', detail: 'MongoDB', up: data.database.reachable },
-        // GuardianAI being down does not stop payments: they go to a person for approval.
-        { name: 'GuardianAI', detail: data.guardianAi.modelVersion ?? 'risk model', up: data.guardianAi.reachable, optional: true },
+        // AI-Powered Risk Intelligence being down does not stop payments: they go to a person for approval.
+        { name: 'AI-Powered Risk Intelligence', detail: data.guardianAi.modelVersion ?? 'risk model', up: data.guardianAi.reachable, optional: true },
         { name: 'UPI rail', detail: data.paymentRail, up: true },
       ]
     : [];
@@ -46,7 +46,7 @@ export function ServiceStatus() {
             </span>
           </div>
         ))}
-        {data?.guardianAi.reachable === false && <p className="small muted">Without GuardianAI, payments go to the institution for approval.</p>}
+        {data?.guardianAi.reachable === false && <p className="small muted">Without AI-Powered Risk Intelligence, payments go to the institution for approval.</p>}
       </div>
     </details>
   );

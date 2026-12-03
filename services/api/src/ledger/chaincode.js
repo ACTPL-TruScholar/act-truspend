@@ -20,6 +20,15 @@ export async function invokeChaincode(fn, stub, identity, input) {
   }
 }
 
+/** Replays an ActivateGrant block from before the Aadhaar check was required (simulator start-up only). */
+export async function replayLegacyActivation(stub, identity, input) {
+  try {
+    return await core.replayLegacyActivation(stub, callerOf(identity), input);
+  } catch (err) {
+    throw toLedgerError(err);
+  }
+}
+
 export async function queryChaincode(fn, stub, identity, arg) {
   try {
     return await core.query(fn, stub, callerOf(identity), arg);

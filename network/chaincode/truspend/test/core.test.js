@@ -65,7 +65,7 @@ async function rejects(promise, code) {
 async function activeGrant(stub) {
     await run(stub, 'RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: JWK, bbsPublicKeyMultibase: BBS });
     await run(stub, 'CreateGrant', grantInput());
-    await run(stub, 'ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') });
+    await run(stub, 'ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f'), identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' } });
 }
 
 describe('truspend chaincode core', () => {
@@ -85,7 +85,12 @@ describe('truspend chaincode core', () => {
 
         const grant = await q(stub, 'GetGrant', 'GRANT-TEST0001');
         assert.equal(grant.status, 'ACTIVE');
-        assert.deepEqual(grant.eligibility, { presentationHash: H('e'), issuerDid: ISSUER, verifiedAt: MARCH.toISOString() });
+        assert.deepEqual(grant.eligibility, {
+            presentationHash: H('e'),
+            issuerDid: ISSUER,
+            identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' },
+            verifiedAt: MARCH.toISOString(),
+        });
 
         assert.deepEqual(stub.events.map((e) => e.name), ['IssuerRegistered', 'GrantCreated', 'GrantActivated', 'TransactionDecided', 'UtilisationRecorded']);
         const last = stub.events.at(-1).payload;
@@ -117,7 +122,7 @@ describe('truspend chaincode core', () => {
 
     it('blocks activation after expiry and by untrusted or revoked issuers', async () => {
         await run(stub, 'CreateGrant', grantInput());
-        const activate = (at) => run(stub, 'ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') }, { at });
+        const activate = (at) => run(stub, 'ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f'), identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' } }, { at });
         await rejects(activate(), 'ISSUER_NOT_TRUSTED');
         await run(stub, 'RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: JWK, bbsPublicKeyMultibase: BBS });
         await rejects(run(stub, 'RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: JWK, bbsPublicKeyMultibase: BBS }), 'ALREADY_EXISTS');
@@ -159,6 +164,13 @@ describe('truspend chaincode core', () => {
         const { consentPolicyHash: _omit, ...missing } = grantInput();
         await rejects(run(stub, 'CreateGrant', missing), 'INVALID_ARGUMENT');
         await rejects(run(stub, 'CreateGrant', 'not json'), 'INVALID_ARGUMENT');
+        // ActivateGrant needs the Aadhaar check as a method, provider and hash only: never Aadhaar data.
+        const activation = { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') };
+        const identity = { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' };
+        for (const identityCheck of [undefined, null, { ...identity, method: 'OTP' }, { ...identity, provider: 'OTHER' }, { ...identity, resultHash: 'x' }, { ...identity, name: 'Asha' }, { ...identity, verifiedAt: 'yesterday' }]) {
+            const input = identityCheck === undefined ? activation : { ...activation, identityCheck };
+            await rejects(run(stub, 'ActivateGrant', input), 'INVALID_ARGUMENT');
+        }
         await rejects(run(stub, 'CreateGrant', '[1]'), 'INVALID_ARGUMENT');
         await rejects(run(stub, 'RegisterIssuer', { did: 'did:web:x y', name: 'n', publicKeyJwk: JWK, bbsPublicKeyMultibase: null }), 'INVALID_ARGUMENT');
         await rejects(run(stub, 'RegisterIssuer', { did: ISSUER, name: 'n', publicKeyJwk: { ...JWK, d: 'secret' }, bbsPublicKeyMultibase: null }), 'INVALID_ARGUMENT');

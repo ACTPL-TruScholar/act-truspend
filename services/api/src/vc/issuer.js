@@ -20,7 +20,6 @@ export const ELIGIBILITY_CLAIMS = [
   'yearOfStudy',
   'enrolmentStatus',
   'learningGrantEligible',
-  'cgpa',
   'scholarshipCategory',
   'email', 'phone', 'department', 'enrolmentFrom', 'enrolmentUntil',
 ];
@@ -162,7 +161,6 @@ export class IssuerService {
         yearOfStudy: student.yearOfStudy,
         enrolmentStatus: student.enrolmentStatus,
         learningGrantEligible: student.learningGrantEligible,
-        cgpa: student.cgpa,
         scholarshipCategory: student.scholarshipCategory,
       },
       issuerKey: this.keys.issuerKey(student.institutionId),

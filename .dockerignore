@@ -7,3 +7,9 @@ services/api/.data*
 network/drunix
 network/truspend-network
 network/chaincode/truspend-go
+# Presentation decks are local only and must not enter any build context
+docs/*.ppt
+docs/*.pptx
+docs/*.pptm
+docs/*.potx
+docs/*.ppsx

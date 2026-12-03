@@ -19,7 +19,7 @@ const assessmentSchema = z.object({
   assessed_at: z.string(),
 });
 
-/** HTTP client for the GuardianAI service. Any failure is reported, never thrown, so callers can fail safe. */
+/** HTTP client for the AI-Powered Risk Intelligence service. Any failure is reported, never thrown, so callers can fail safe. */
 export class GuardianClient {
   baseUrl;
   timeoutMs;
@@ -38,15 +38,15 @@ export class GuardianClient {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
       if (!response.ok) {
-        logger.warn('GuardianAI returned an error', { status: response.status, txnRef: request.txn_ref });
-        return { ok: false, reason: `GuardianAI responded with HTTP ${response.status}` };
+        logger.warn('AI-Powered Risk Intelligence returned an error', { status: response.status, txnRef: request.txn_ref });
+        return { ok: false, reason: `AI-Powered Risk Intelligence responded with HTTP ${response.status}` };
       }
       const parsed = assessmentSchema.safeParse(await response.json());
-      if (!parsed.success) return { ok: false, reason: 'GuardianAI response did not match the expected contract' };
+      if (!parsed.success) return { ok: false, reason: 'AI-Powered Risk Intelligence response did not match the expected contract' };
       return { ok: true, assessment: parsed.data };
     } catch (err) {
-      const reason = err.name === 'TimeoutError' ? `GuardianAI did not respond within ${this.timeoutMs} ms` : 'GuardianAI is unreachable';
-      logger.warn('GuardianAI assessment failed', { txnRef: request.txn_ref, reason });
+      const reason = err.name === 'TimeoutError' ? `AI-Powered Risk Intelligence did not respond within ${this.timeoutMs} ms` : 'AI-Powered Risk Intelligence is unreachable';
+      logger.warn('AI-Powered Risk Intelligence assessment failed', { txnRef: request.txn_ref, reason });
       return { ok: false, reason };
     }
   }

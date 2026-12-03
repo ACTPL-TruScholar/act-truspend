@@ -1,7 +1,7 @@
 import { hashRecord } from '../lib/canonical.js';
 import { formatDateIst, formatInr } from '../lib/format.js';
 
-export const TERMS_VERSION = 'TRUSPEND-CONSENT-2026.1';
+export const TERMS_VERSION = 'TRUSPEND-CONSENT-2026.2';
 
 /**
  * The consent notice a student accepts before a grant is activated. It names the data fiduciary,
@@ -32,7 +32,7 @@ export function consentTerms(grant, institution) {
     },
     {
       heading: 'Automated checks',
-      body: 'Each payment is checked against the grant rules and GuardianAI risk signals. Payments that are flagged or need approval are reviewed by an authorised person at the institution, and you can see the reason for every decision.',
+      body: 'Each payment is checked against the grant rules and AI-Powered Risk Intelligence signals. Payments that are flagged or need approval are reviewed by an authorised person at the institution, and you can see the reason for every decision.',
     },
     {
       heading: 'Retention',

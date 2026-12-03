@@ -15,7 +15,7 @@ const STATUS_FOR_OUTCOME = {
 };
 
 /**
- * The payment journey: validate against consent rules → GuardianAI → decision on DRUNIX →
+ * The payment journey: validate against consent rules → AI-Powered Risk Intelligence → decision on DRUNIX →
  * UPI payment → utilisation on DRUNIX. Work for one grant is serialised by the grant lock.
  */
 export class PaymentService {
@@ -65,7 +65,7 @@ export class PaymentService {
         history,
       });
 
-      // GuardianAI is consulted only when the rules allow the payment; rejections are final.
+      // AI-Powered Risk Intelligence is consulted only when the rules allow the payment; rejections are final.
       let risk = null;
       let riskUnavailableReason;
       if (!consentReasons.some((r) => r.effect === 'REJECT')) {

@@ -24,7 +24,7 @@ describe('TruSpend API end to end', () => {
   const pay = (vpa, amountPaise, category = 'ONLINE_COURSE') =>
     ananya.post(`/api/student/grants/${grantId}/payments`, { merchantVpa: vpa, amountPaise, category });
 
-  it('reports the ledger, database and GuardianAI as reachable', async () => {
+  it('reports the ledger, database and AI-Powered Risk Intelligence as reachable', async () => {
     const health = await (await fetch(`${h.baseUrl}/api/health`)).json();
     assert.equal(health.status, 'ok');
     assert.equal(health.ledger.reachable, true);
@@ -58,6 +58,7 @@ describe('TruSpend API end to end', () => {
     assert.deepEqual(res.body.grant.eligibility.disclosedClaims, { enrolmentStatus: 'ACTIVE', learningGrantEligible: true });
     const onChain = await h.ctx.ledger.query('GetGrant', grantId);
     assert.equal(onChain.status, 'ACTIVE');
+    assert.equal(onChain.eligibility.identityCheck.method, 'AADHAAR_OVSE');
     // Nothing personal on the ledger.
     const chain = JSON.stringify(await h.ctx.ledger.listEvents());
     for (const pii of ['Ananya', 'Rao', 'STU-1001', 'ananya.rao', '2005-03-14']) assert.ok(!chain.includes(pii), `ledger contains ${pii}`);
@@ -109,7 +110,7 @@ describe('TruSpend API end to end', () => {
     assert.equal(onChain.utilisation, null);
   });
 
-  it('fails safe to approval when GuardianAI is unavailable', async () => {
+  it('fails safe to approval when AI-Powered Risk Intelligence is unavailable', async () => {
     h.guardian.available = false;
     try {
       const res = await pay('codecraft@demoupi', 500_00);

@@ -18,7 +18,7 @@ Errors look like `{ "error": { "code": "…", "message": "…", "details": … }
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/health` | Public. `status` (`ok` or `degraded`); whether DRUNIX answers a read-only query (`ledger.reachable`), MongoDB is connected (`database.reachable`) and GuardianAI is reachable; payment rail. The web app shows this in its header. |
+| GET | `/health` | Public. `status` (`ok` or `degraded`); whether DRUNIX answers a read-only query (`ledger.reachable`), MongoDB is connected (`database.reachable`) and AI-Powered Risk Intelligence is reachable; payment rail. The web app shows this in its header. |
 | GET | `/meta` | Categories, labels, default rules, ledger info |
 | GET | `/merchants` | Merchant registry (synthetic) |
 | GET | `/issuer/:institutionId/did.json` | Public. Issuer DID document |
@@ -30,7 +30,9 @@ Errors look like `{ "error": { "code": "…", "message": "…", "details": … }
 |---|---|---|
 | GET | `/student/overview` | Profile, grants, wallet credentials |
 | GET | `/student/grants/:grantId` | Grant and its payments |
-| POST | `/student/grants/:grantId/eligibility/request` | Returns `{ challengeId, nonce, audience, claims[], terms }` |
+| POST | `/student/grants/:grantId/eligibility/request` | Returns `{ challengeId, nonce, audience, claims[], terms, identity }`; `identity` says Aadhaar offline verification (OVSE) is required |
+| POST | `/student/grants/:grantId/eligibility/identity` | `{ challengeId, aadhaarConsent, proof }` → `{ identity: { passed, verifiedAt, resultHash, checks[] } }`. Checks UIDAI's signature, the proof's age (72 hours at most) and the name and date of birth against the registrar record. Activation fails unless this passed for the same challenge. The proof is not stored. |
+| POST | `/student/aadhaar/sample-proof` | Prototype only (simulated UIDAI): `{ scenario: MATCH \| NAME_MISMATCH \| DOB_MISMATCH \| STALE }` → `{ proof }`, a sample offline proof signed by the simulated UIDAI |
 | POST | `/student/wallet/present` | `{ credentialId, disclose[], nonce, audience }` → `{ presentation }` (simulated wallet) |
 | POST | `/student/grants/:grantId/eligibility/verify` | `{ challengeId, presentation, consentAccepted, termsHash }` → `{ grant, verification }`; on failure: 422 `ELIGIBILITY_NOT_VERIFIED` with `details.verification.checks` |
 | POST | `/student/grants/:grantId/payments` | `{ merchantVpa, amountPaise, category, note? }` → 201 `{ transaction, grant }` |
@@ -73,7 +75,6 @@ Student registration body (`institutionId` comes from the signed-in administrato
   "enrolmentUntil": "2029-07-31",
   "enrolmentStatus": "ACTIVE",
   "learningGrantEligible": true,
-  "cgpa": 8.25,
   "scholarshipCategory": "General",
   "username": "asha.sharma",
   "password": "example-student-password"

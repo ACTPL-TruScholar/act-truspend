@@ -2,7 +2,7 @@ import { availablePaise } from '../consent/engine.js';
 import { DAY_MS } from '../lib/format.js';
 
 /**
- * Builds the GuardianAI request from this grant's own transactions. Nothing outside the grant
+ * Builds the AI-Powered Risk Intelligence request from this grant's own transactions. Nothing outside the grant
  * (and nothing identifying the student) is sent, so no wider behavioural profile is built.
  */
 export function buildAssessmentRequest(input) {

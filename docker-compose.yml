@@ -1,4 +1,4 @@
-# TruSpend demo stack: GuardianAI + API (which also serves the web app) on http://localhost:4000, with
+# TruSpend demo stack: AI-Powered Risk Intelligence + API (which also serves the web app) on http://localhost:4000, with
 # either a MongoDB container or an external MongoDB (e.g. Atlas). See .env.example.
 # Required in your shell or a .env file: DEMO_PASSWORD, SESSION_SECRET and PSEUDONYM_KEY (>= 32 chars), and
 # either MONGODB_URI (external MongoDB) or COMPOSE_PROFILES=local-db with MONGO_PASSWORD (URL-safe characters,

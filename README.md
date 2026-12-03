@@ -13,13 +13,31 @@ TruSpend is a trust layer for purpose-bound institutional payments. An instituti
 
 1. **Verifies eligibility** with a W3C Verifiable Credential, revealing only the attributes the grant needs.
 2. **Applies programmable consent**: permitted purposes, limits, validity and approval rules.
-3. **Checks each payment** with the consent rules and **GuardianAI**, an explainable risk model.
+3. **Checks each payment** with the consent rules and **AI-Powered Risk Intelligence**, an explainable risk model.
 4. **Pays over UPI** (simulated in this prototype). TruSpend never holds funds.
 5. **Records every grant, consent and decision on DRUNIX** as pseudonymous references and hashes, so participating organisations share one tamper-evident history.
 
 Tracks: Financial Inclusion (primary), AI & Fraud Detection, Real-Time Payments.
 
 > Prototype with **synthetic data only**. No real students, institutions, merchants or payments are involved.
+
+## Live demo
+
+**Demo link:** <https://api.testspend.truscholar.io/login>
+
+All demo accounts use the password **`12345678`**. On the sign-in page, click an account to fill in its username.
+
+| Username | Role | Try this |
+|---|---|---|
+| `ananya` | Student, eligible, grant awaiting activation | Verify eligibility (Aadhaar OVSE + Verifiable Credential), accept consent, make payments |
+| `kabir` | Student, eligible, no grant yet | Student view before a grant is issued |
+| `meera` | Student, not eligible | Eligibility check fails, so the grant cannot be activated |
+| `admin.dit` | Institution: Grants Office, Demo Institute of Technology | Issue grants, set spending rules, review flagged payments |
+| `auditor` | Sponsor: Demo Learning Foundation | Read-only audit of grants and the shared ledger |
+
+The step-by-step walkthrough is in [docs/demo-script.md](docs/demo-script.md).
+
+The hosted demo records to the DRUNIX ledger simulator, which runs the same chaincode as the network. To run on the DRUNIX network itself, see [On the DRUNIX network](#on-the-drunix-network). Aadhaar verification and UPI are simulated.
 
 ## Quick start
 
@@ -31,9 +49,9 @@ Prerequisites:
 - **Go**, only for the optional Go chaincode.
 
 ```bash
-npm run setup                                  # Node dependencies + GuardianAI virtualenv and model
+npm run setup                                  # Node dependencies + AI-Powered Risk Intelligence virtualenv and model
 cp services/api/.env.example services/api/.env # optional: set DEMO_PASSWORD
-npm run dev                                    # GuardianAI :8001, API :4000, web :5173
+npm run dev                                    # AI-Powered Risk Intelligence :8001, API :4000, web :5173
 ```
 
 Open <http://localhost:5173>. If you did not set `DEMO_PASSWORD`, the API prints a generated password on start-up.
@@ -81,7 +99,7 @@ flowchart LR
     D[Decision engine]
     P[Payment orchestration]
   end
-  G[GuardianAI<br/>FastAPI + scikit-learn]
+  G[AI-Powered Risk Intelligence<br/>FastAPI + scikit-learn]
   U[UPI rail<br/>simulated PSP]
   L[(DRUNIX<br/>truspend chaincode)]
   O[(MongoDB TruSpend<br/>personal data)]
@@ -102,11 +120,11 @@ flowchart LR
 |---|---|---|
 | Web app (student, institution, auditor) | [`apps/web`](apps/web) | React 19, Vite, TypeScript |
 | API: VC issuer, wallet and verifier; consent and decision engines; UPI simulator; ledger adapters | [`services/api`](services/api) | Node.js 24, JavaScript (ES modules), Express 5, zod |
-| GuardianAI risk service | [`services/guardian-ai`](services/guardian-ai) | Python 3.12, FastAPI, scikit-learn Isolation Forest |
+| AI-Powered Risk Intelligence service | [`services/guardian-ai`](services/guardian-ai) | Python 3.12, FastAPI, scikit-learn Isolation Forest |
 | DRUNIX chaincode | [`network/chaincode/truspend`](network/chaincode/truspend) | JavaScript, fabric-contract-api 2.5 (DRUNIX is Fabric 2.5-compatible; Go alternative in [`network/chaincode/truspend-go`](network/chaincode/truspend-go)) |
 | Off-chain database (students, institutions, grants, payments, credentials) | [`services/api/src/db/models`](services/api/src/db/models) | MongoDB 8, Mongoose 9: one validated model per collection |
 | Local DRUNIX network | [`network/truspend-network`](network/truspend-network) | DRUNIX 1.0.0 (official `npcioss` images), YugabyteDB, KeyDB, Fabric CA 1.5.22, Docker |
-| Interface specs | [`docs/`](docs) | Ledger contract, GuardianAI contract, architecture, API |
+| Interface specs | [`docs/`](docs) | Ledger contract, AI-Powered Risk Intelligence contract, architecture, API |
 
 The API talks to DRUNIX through one interface with two implementations:
 
@@ -120,18 +138,18 @@ More detail: [docs/architecture.md](docs/architecture.md) · [docs/api.md](docs/
 | Outcome | When | What happens |
 |---|---|---|
 | **Rejected** | A consent rule fails, for example: wrong purpose, non-education merchant, over the per-payment or purpose limit, insufficient balance, grant inactive or expired, or credential revoked | Not paid. The attempt is still recorded on DRUNIX. |
-| **Flagged** | GuardianAI risk ≥ flag threshold (default 60) | Amount held; the institution reviews it |
-| **Approval required** | Above the approval amount, a purpose that always needs approval, an unverified or unregistered merchant, GuardianAI risk ≥ 30, or GuardianAI unavailable | Amount held; the institution approves or rejects it |
+| **Flagged** | AI risk ≥ flag threshold (default 60) | Amount held; the institution reviews it |
+| **Approval required** | Above the approval amount, a purpose that always needs approval, an unverified or unregistered merchant, AI risk ≥ 30, or AI-Powered Risk Intelligence unavailable | Amount held; the institution approves or rejects it |
 | **Approved** | Everything passes | Paid over UPI immediately; utilisation recorded on DRUNIX |
 
-GuardianAI can only escalate a payment. It never approves something the rules reject, and if it is unreachable the payment goes to a person rather than being approved.
+AI-Powered Risk Intelligence can only escalate a payment. It never approves something the rules reject, and if it is unreachable the payment goes to a person rather than being approved.
 
 ## Tests
 
 ```bash
 npm test                                                   # Chaincode + API: BBS/legacy VC, registration, ledger, MongoDB, consent, decisions, end-to-end HTTP
 npm run typecheck                                          # Web app
-cd services/guardian-ai && .venv/bin/python -m pytest      # GuardianAI: 130 tests
+cd services/guardian-ai && .venv/bin/python -m pytest      # AI-Powered Risk Intelligence: 130 tests
 network/truspend-network/network.sh smoke                 # Live chaincode on DRUNIX: an ABAC refusal, Lite/Committing Peer roles
 cd network/chaincode/truspend-go && go test -race ./...    # Go alternative: 29 tests, 253 subtests (needs Go ≥ 1.25)
 ```
@@ -149,7 +167,7 @@ The compose file runs the API in production mode. It uses an external MongoDB su
 
 - **Nothing personal on DRUNIX.** Beneficiaries are keyed HMAC pseudonyms. Policies, presentations, consent notices, decisions, review notes and UPI references are anchored as SHA-256 hashes.
 - **Minimum disclosure.** New credentials use BBS signatures (`bbs-2023`, BLS12-381) and derived proofs to reveal only selected claims. Existing SD-JWT credentials remain supported. The verifier discards anything it did not request.
-- **DPDP Act, 2023.** Students see a consent notice covering purpose, data items, retention and rights, and can withdraw consent. That consent is recorded on DRUNIX. GuardianAI receives transaction features only and builds no student profile.
+- **DPDP Act, 2023.** Students see a consent notice covering purpose, data items, retention and rights, and can withdraw consent. That consent is recorded on DRUNIX. AI-Powered Risk Intelligence receives transaction features only and builds no student profile.
 - **Secure defaults:**
   - Strict input validation on every endpoint and chaincode function.
   - HttpOnly, SameSite=Strict session cookies and JSON-only state changes (CSRF protection).
@@ -166,7 +184,7 @@ Before any use with real people or money, TruSpend needs legal, regulatory, secu
 - The **student wallet is simulated server-side** so the demo runs in any browser. A production wallet keeps the holder key on the student's device.
 - **Off-chain storage** is MongoDB (`services/api/src/db/models`). The local development server needs no login. Production requires an authenticated `MONGODB_URI`, and still needs encryption at rest, backups and a retention policy.
 - **DRUNIX:** the full journey has been run on the local two-organisation DRUNIX network in `network/`, built from the official DRUNIX 1.0.0 release. A hosted DRUNIX channel needs its own identities and endpoints; see [network/README.md](network/README.md).
-- **GuardianAI** is trained on synthetic data with hand-set rule weights. See its model card in [services/guardian-ai/README.md](services/guardian-ai/README.md).
+- **AI-Powered Risk Intelligence** is trained on synthetic data with hand-set rule weights. See its model card in [services/guardian-ai/README.md](services/guardian-ai/README.md).
 
 ## Team workstreams
 
@@ -175,7 +193,7 @@ Before any use with real people or money, TruSpend needs legal, regulatory, secu
 | Backend | `services/api/src/services`, `services/api/src/consent`, `services/api/src/decision` |
 | Blockchain / DRUNIX | `network/chaincode/truspend`, `network/truspend-network`, `services/api/src/ledger`, `docs/drunix-ledger.md` |
 | Identity / VC | `services/api/src/vc` |
-| AI / GuardianAI | `services/guardian-ai`, `docs/guardian-ai.md` |
+| AI / AI-Powered Risk Intelligence | `services/guardian-ai`, `docs/guardian-ai.md` |
 | Frontend | `apps/web/src` |
 | Payment integration | `services/api/src/payments` (implement `PaymentRail` for a real PSP) |
 | Integration and testing | `services/api/test` |

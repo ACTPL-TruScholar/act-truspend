@@ -1,6 +1,9 @@
 import { type FormEvent, useState } from 'react';
 import { api } from '../../api';
-import { ErrorNote, Field, Modal } from '../../components/ui';
+import { ErrorNote, Field, Modal, PasswordInput } from '../../components/ui';
+
+/** Must match SCHOLARSHIP_CATEGORIES in services/api/src/services/students.js. */
+const SCHOLARSHIP_CATEGORIES = ['General', 'Merit', 'Merit-cum-means', 'Need-based', 'Research fellowship'];
 
 export interface StudentCreated {
   student: { id: string; givenName: string; familyName: string };
@@ -27,7 +30,7 @@ export function AddStudentDialog({ onClose, onCreated }: { onClose: () => void; 
         programme: value('programme'), yearOfStudy: Number(value('yearOfStudy')),
         enrolmentFrom: value('enrolmentFrom'), enrolmentUntil: value('enrolmentUntil'),
         enrolmentStatus: value('enrolmentStatus'), learningGrantEligible: fields.get('learningGrantEligible') === 'on',
-        cgpa: Number(value('cgpa')), scholarshipCategory: value('scholarshipCategory'),
+        scholarshipCategory: value('scholarshipCategory'),
         username: value('username'), password: String(fields.get('password') ?? ''),
       });
       onCreated(result);
@@ -65,8 +68,11 @@ export function AddStudentDialog({ onClose, onCreated }: { onClose: () => void; 
             <Field label="Enrolment ends"><input className="input" name="enrolmentUntil" type="date" required min={today} /></Field>
             <Field label="Year of study"><input className="input" name="yearOfStudy" type="number" min={1} max={10} step={1} defaultValue={1} required /></Field>
             <Field label="Enrolment status"><select className="input" name="enrolmentStatus" defaultValue="ACTIVE"><option value="ACTIVE">Active</option><option value="SUSPENDED">Suspended</option><option value="GRADUATED">Graduated</option></select></Field>
-            <Field label="CGPA (0–10)"><input className="input" name="cgpa" type="number" min={0} max={10} step="0.01" defaultValue={0} required /></Field>
-            <Field label="Scholarship category"><input className="input" name="scholarshipCategory" defaultValue="General" required maxLength={80} /></Field>
+            <Field label="Scholarship category" hint="The kind of scholarship the student holds.">
+              <select className="input" name="scholarshipCategory" defaultValue="General" required>
+                {SCHOLARSHIP_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </Field>
           </div>
           <label className="check"><input name="learningGrantEligible" type="checkbox" defaultChecked /><span>Eligible for learning grants</span></label>
         </fieldset>
@@ -74,7 +80,7 @@ export function AddStudentDialog({ onClose, onCreated }: { onClose: () => void; 
           <legend>Student login</legend>
           <div className="form-grid">
             <Field label="Username" hint="3–64 letters, digits, dots, underscores or hyphens."><input className="input" name="username" autoComplete="off" required minLength={3} maxLength={64} pattern="[A-Za-z0-9_.-]+" /></Field>
-            <Field label="Password" hint="Share these login details directly with the student."><input className="input" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></Field>
+            <Field label="Password" hint="Share these login details directly with the student."><PasswordInput name="password" autoComplete="new-password" required minLength={8} maxLength={128} /></Field>
           </div>
         </fieldset>
         <div className="callout info">The institution signs the VC using BBS (bbs-2023). The student can share selected attributes when proving grant eligibility. Revocation is available from this page.</div>

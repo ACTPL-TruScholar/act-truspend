@@ -64,7 +64,14 @@ export interface Grant {
   consentVersion: number;
   policyHash: string;
   policy: ConsentPolicy;
-  eligibility: { verifiedAt: string; issuerDid: string; disclosedClaims: Record<string, unknown>; checks: VerificationCheck[] } | null;
+  eligibility: {
+    verifiedAt: string;
+    issuerDid: string;
+    disclosedClaims: Record<string, unknown>;
+    checks: VerificationCheck[];
+    /** Aadhaar offline verification (OVSE); null on grants activated before it was required. */
+    identity: { method: 'AADHAAR_OVSE'; provider: string; verifiedAt: string; resultHash: string } | null;
+  } | null;
   studentConsent: { termsVersion: string; termsHash: string; acceptedAt: string; withdrawnAt?: string } | null;
   beneficiaryRef: string;
   ledger: { createdTxId: string; activatedTxId?: string };

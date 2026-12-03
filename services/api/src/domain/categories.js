@@ -1,4 +1,4 @@
-/** Purposes a learning grant can permit. Shared with GuardianAI (docs/guardian-ai.md). */
+/** Purposes a learning grant can permit. Shared with AI-Powered Risk Intelligence (docs/guardian-ai.md). */
 export const GRANT_CATEGORIES = ['ONLINE_COURSE', 'CERTIFICATION', 'EXAM_FEE', 'BOOKS', 'LEARNING_RESOURCES'];
 
 export const MERCHANT_CATEGORIES = [...GRANT_CATEGORIES, 'ELECTRONICS', 'FOOD_DINING', 'GAMING_BETTING', 'APPAREL', 'TRAVEL', 'OTHER'];

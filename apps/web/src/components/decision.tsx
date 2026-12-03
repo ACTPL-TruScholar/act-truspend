@@ -7,7 +7,7 @@ const EFFECT_ICON: Record<DecisionReason['effect'], string> = { PASS: '✓', REJ
 const EFFECT_LABEL: Record<DecisionReason['effect'], string> = { PASS: 'Passed', REJECT: 'Blocks payment', APPROVAL: 'Needs approval', FLAG: 'Flagged', INFO: 'Signal' };
 const SOURCE_TITLE: Record<DecisionReason['source'], string> = {
   CONSENT: 'Grant rules (programmable consent)',
-  GUARDIAN_AI: 'GuardianAI risk signals',
+  GUARDIAN_AI: 'AI-Powered Risk Intelligence signals',
   ELIGIBILITY: 'Eligibility',
   SYSTEM: 'System',
 };
@@ -72,7 +72,7 @@ export function DecisionDetail({ txn, rules }: { txn: Transaction; rules?: Pick<
       )}
 
       {risk && rules && <RiskMeter score={risk.risk_score} level={risk.risk_level} approvalAt={rules.riskApprovalThreshold} flagAt={rules.riskFlagThreshold} />}
-      {!risk && txn.decision.riskUnavailableReason && <div className="callout warning">GuardianAI was unavailable ({txn.decision.riskUnavailableReason}), so this payment was routed to a person.</div>}
+      {!risk && txn.decision.riskUnavailableReason && <div className="callout warning">AI-Powered Risk Intelligence was unavailable ({txn.decision.riskUnavailableReason}), so this payment was routed to a person.</div>}
 
       <ReasonList reasons={txn.decision.reasons} />
 

@@ -49,7 +49,7 @@ const decision = (overrides = {}) => ({
 async function activeGrant(l) {
   await l.submit('RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: toPublicJwk(generateEd25519()), bbsPublicKeyMultibase: null });
   await l.submit('CreateGrant', grantInput());
-  await l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') });
+  await l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f'), identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' } });
 }
 
 async function rejects(promise, code) {
@@ -105,7 +105,7 @@ describe('truspend contract (local DRUNIX)', () => {
     await l.submit('RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: toPublicJwk(generateEd25519()), bbsPublicKeyMultibase: null });
     await l.submit('CreateGrant', grantInput());
     await rejects(
-      l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') }),
+      l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f'), identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' } }),
       'GRANT_EXPIRED',
     );
     await l.submit('UpdateGrantStatus', { grantId: 'GRANT-TEST0001', status: 'EXPIRED', reason: 'Validity ended' });
@@ -115,7 +115,7 @@ describe('truspend contract (local DRUNIX)', () => {
     const l = await ledger({ now: at('2026-03-01T00:00:00.000Z') });
     await l.submit('CreateGrant', grantInput());
     const activate = () =>
-      l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') });
+      l.submit('ActivateGrant', { grantId: 'GRANT-TEST0001', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f'), identityCheck: { method: 'AADHAAR_OVSE', provider: 'SIMULATED', resultHash: H('9'), verifiedAt: '2026-01-01T00:00:00.000Z' } });
     await rejects(activate(), 'ISSUER_NOT_TRUSTED');
     await l.submit('RegisterIssuer', { did: ISSUER, name: 'Issuer', publicKeyJwk: toPublicJwk(generateEd25519()), bbsPublicKeyMultibase: null });
     await l.submit('RevokeIssuer', { did: ISSUER, reason: 'Compromised' });
@@ -170,6 +170,35 @@ describe('truspend contract (local DRUNIX)', () => {
       listed.map((d) => d.txnRef),
       ['TXN-0001', 'TXN-0003'],
     );
+  });
+
+  it('replays activations from before the Aadhaar check was required', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'truspend-ledger-'));
+    const file = path.join(dir, 'ledger.jsonl');
+    try {
+      const l = await ledger({ filePath: file, now: at('2026-03-01T00:00:00.000Z') });
+      await activeGrant(l);
+      await l.submit('RecordDecision', decision());
+      // Rewrite the activation block as an older API wrote it: no identityCheck argument.
+      const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+      const index = lines.findIndex((line) => JSON.parse(line).tx.fn === 'ActivateGrant');
+      const block = JSON.parse(lines[index]);
+      delete block.tx.args.identityCheck;
+      lines[index] = JSON.stringify(block);
+      fs.writeFileSync(file, `${lines.join('\n')}\n`);
+
+      const reopened = await ledger({ filePath: file, now: at('2026-03-01T00:00:00.000Z') });
+      const grant = await reopened.query('GetGrant', 'GRANT-TEST0001');
+      assert.equal(grant.status, 'ACTIVE');
+      assert.equal(grant.utilisedPaise, 0);
+      assert.equal('identityCheck' in grant.eligibility, false);
+      assert.equal((await reopened.query('GetDecision', 'TXN-0001')).decision, 'APPROVED');
+      // A new activation still has to carry the Aadhaar check.
+      await reopened.submit('CreateGrant', grantInput({ grantId: 'GRANT-TEST0002' }));
+      await rejects(reopened.submit('ActivateGrant', { grantId: 'GRANT-TEST0002', presentationHash: H('e'), issuerDid: ISSUER, termsHash: H('f') }), 'INVALID_ARGUMENT');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('detects tampering with the block file and rebuilds state on restart', async () => {

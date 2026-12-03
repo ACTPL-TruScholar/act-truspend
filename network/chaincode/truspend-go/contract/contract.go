@@ -358,7 +358,7 @@ func (c *TruSpendContract) ActivateGrant(ctx contractapi.TransactionContextInter
 	return tx.commit(grantKey(grantID), grant, EventGrantActivated)
 }
 
-// RecordDecision records a GuardianAI decision for a transaction. APPROVED
+// RecordDecision records an AI-Powered Risk Intelligence decision for a transaction. APPROVED
 // decisions require an active, valid grant with sufficient balance; other
 // decisions are always recorded so that rejected attempts remain auditable.
 // Roles: operator. Event: TransactionDecided.

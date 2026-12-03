@@ -7,7 +7,7 @@ A local DRUNIX network for TruSpend, built from NPCI's official DRUNIX release (
 ```bash
 npm run network:up       # first run: clone DRUNIX, build its tools image, create crypto material, start nodes, create the channel
 npm run network:deploy   # deploy the JavaScript chaincode (network/chaincode/truspend)
-npm run dev:drunix       # GuardianAI + API (LEDGER_MODE=fabric) + web, on http://localhost:5173
+npm run dev:drunix       # AI-Powered Risk Intelligence + API (LEDGER_MODE=fabric) + web, on http://localhost:5173
 ```
 
 The npm scripts call `truspend-network/network.sh`; you can also run it directly from that folder (`./network.sh up`).

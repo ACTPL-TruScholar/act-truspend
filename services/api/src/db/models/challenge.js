@@ -1,5 +1,6 @@
 import { Schema } from 'mongoose';
 import { modelOptions, recordId, requiredString, revision, timestamp } from './common.js';
+import { identityCheckSchema } from './grant.js';
 
 /** Single-use, five-minute eligibility challenge: the verifier's nonce and audience for one presentation. */
 export const challengeSchema = new Schema(
@@ -14,6 +15,8 @@ export const challengeSchema = new Schema(
     expiresAt: timestamp(),
     /** Set when the challenge is consumed; a used challenge is never accepted again. */
     usedAt: timestamp(false),
+    /** Latest Aadhaar offline verification for this challenge; activation requires it to have passed. */
+    identityCheck: { type: identityCheckSchema, default: undefined },
   },
   { ...modelOptions, collection: 'challenges' },
 );

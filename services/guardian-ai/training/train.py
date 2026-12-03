@@ -1,4 +1,4 @@
-"""Train, evaluate and save the GuardianAI anomaly model.
+"""Train, evaluate and save the AI-Powered Risk Intelligence anomaly model.
 
     python -m training.train [--model-path models/guardian_iforest.joblib]
 
@@ -156,11 +156,11 @@ def build_card(
     evaluation: dict[str, Any],
 ) -> dict[str, Any]:
     return {
-        "name": "GuardianAI transaction anomaly model",
+        "name": "AI-Powered Risk Intelligence transaction anomaly model",
         "service_version": SERVICE_VERSION,
         "intended_use": (
             "Prototype risk scoring of proposed TruSpend purpose-bound education grant payments "
-            "(DRUNIX Hackathon 2026). GuardianAI scores and explains; it never decides. The "
+            "(DRUNIX Hackathon 2026). AI-Powered Risk Intelligence scores and explains; it never decides. The "
             "TruSpend API combines the score with consent rules."
         ),
         "algorithm": {
@@ -307,7 +307,7 @@ def train(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train the GuardianAI anomaly model.")
+    parser = argparse.ArgumentParser(description="Train the AI-Powered Risk Intelligence anomaly model.")
     parser.add_argument("--model-path", type=Path, default=DEFAULT_MODEL_PATH)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start GuardianAI. Config via env: GUARDIAN_HOST (default 127.0.0.1),
+# Start AI-Powered Risk Intelligence. Config via env: GUARDIAN_HOST (default 127.0.0.1),
 # GUARDIAN_PORT (default 8001), GUARDIAN_MODEL_PATH (default models/guardian_iforest.joblib).
 set -euo pipefail
 cd "$(dirname "$0")"

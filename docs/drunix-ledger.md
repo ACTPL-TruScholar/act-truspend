@@ -118,7 +118,7 @@ The available on-chain balance is `amountPaise - utilisedPaise`. Off-chain revie
 ```
 
 - `decision` is one of `APPROVED`, `FLAGGED`, `APPROVAL_REQUIRED`, `REJECTED`.
-- `riskScore` is an integer 0–100, or `null` when GuardianAI was unavailable.
+- `riskScore` is an integer 0–100, or `null` when AI-Powered Risk Intelligence was unavailable.
 - `merchantId` is the merchant-registry ID, or `UNREGISTERED`.
 - `review` after `RecordReview`: `{ "outcome": "APPROVED" | "REJECTED", "reviewerRef": "...", "noteHash": "<64 hex>", "reviewedAt": "<ts>" }`.
 - `utilisation` after `RecordUtilisation`: `{ "paymentRefHash": "<64 hex>", "amountPaise": 200000, "balanceAfterPaise": 800000, "recordedAt": "<ts>" }`.
@@ -170,12 +170,14 @@ Input: `{ "grantId", "consentVersion", "consentPolicyHash" }` · Roles: operator
 
 ### `ActivateGrant`
 
-Input: `{ "grantId", "presentationHash", "issuerDid", "termsHash" }` · Roles: operator · Event: `GrantActivated`
+Input: `{ "grantId", "presentationHash", "issuerDid", "termsHash", "identityCheck" }` · Roles: operator · Event: `GrantActivated`
+
+`identityCheck` is the outcome of the beneficiary's Aadhaar offline verification (OVSE): exactly `{ "method": "AADHAAR_OVSE", "provider": "SIMULATED" | "UIDAI", "resultHash", "verifiedAt" }`. It carries no Aadhaar number, name or date of birth (`INVALID_ARGUMENT` for any other field).
 
 - Grant status must be `PENDING_ELIGIBILITY` (`INVALID_STATE`).
 - Issuer `issuerDid` must exist and be `ACTIVE` (`ISSUER_NOT_TRUSTED`).
 - Ledger time must be before `validUntil` (`GRANT_EXPIRED`).
-- Sets `eligibility = { presentationHash, issuerDid, verifiedAt: <ledger time> }`, `studentConsent = { termsHash, acceptedAt: <ledger time> }`, `status = ACTIVE`.
+- Sets `eligibility = { presentationHash, issuerDid, identityCheck, verifiedAt: <ledger time> }`, `studentConsent = { termsHash, acceptedAt: <ledger time> }`, `status = ACTIVE`.
 
 ### `RecordDecision`
 

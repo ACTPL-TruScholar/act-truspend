@@ -113,10 +113,10 @@ export function RulesEditor({ rules, onChange, meta }: { rules: SpendingRules; o
         <Field label="Payments per day">
           <input className="input" type="number" min={1} max={50} value={rules.maxTransactionsPerDay} onChange={(e) => set('maxTransactionsPerDay', Number(e.target.value) || 1)} />
         </Field>
-        <Field label="GuardianAI: approval at risk score" hint="Medium risk goes to a person.">
+        <Field label="AI risk score that needs approval" hint="Medium risk goes to a person.">
           <input className="input" type="number" min={1} max={99} value={rules.riskApprovalThreshold} onChange={(e) => set('riskApprovalThreshold', Number(e.target.value) || 1)} />
         </Field>
-        <Field label="GuardianAI: flag at risk score" hint="High risk is flagged as suspicious.">
+        <Field label="AI risk score that flags a payment" hint="High risk is flagged as suspicious.">
           <input className="input" type="number" min={2} max={100} value={rules.riskFlagThreshold} onChange={(e) => set('riskFlagThreshold', Number(e.target.value) || 1)} />
         </Field>
       </div>
@@ -153,7 +153,7 @@ export function RulesSummary({ rules, labels }: { rules: SpendingRules; labels: 
       <dd>{rules.merchantRule === 'VERIFIED_ONLY' ? 'Verified education merchants only' : 'Verified merchants; others with approval'}</dd>
       <dt>Daily limit</dt>
       <dd>{rules.maxTransactionsPerDay} payments</dd>
-      <dt>GuardianAI</dt>
+      <dt>AI risk</dt>
       <dd>
         Approval at risk ≥ {rules.riskApprovalThreshold}, flag at ≥ {rules.riskFlagThreshold}
       </dd>

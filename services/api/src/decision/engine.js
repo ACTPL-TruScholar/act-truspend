@@ -1,7 +1,7 @@
 /**
- * Combines programmable-consent results with GuardianAI's assessment.
+ * Combines programmable-consent results with AI-Powered Risk Intelligence's assessment.
  * Precedence: REJECTED > FLAGGED > APPROVAL_REQUIRED > APPROVED.
- * Consent rules are final; GuardianAI can only escalate a payment, never approve one that the
+ * Consent rules are final; AI-Powered Risk Intelligence can only escalate a payment, never approve one that the
  * rules reject, and a missing assessment routes the payment to a person rather than approving it.
  */
 export function decide(consentReasons, risk, policy) {
@@ -16,7 +16,7 @@ export function decide(consentReasons, risk, policy) {
       code: 'RISK_ASSESSMENT_UNAVAILABLE',
       source: 'SYSTEM',
       effect: 'APPROVAL',
-      message: 'GuardianAI risk assessment was unavailable, so this payment needs institutional approval.',
+      message: 'The AI risk assessment was unavailable, so this payment needs institutional approval.',
     });
   } else {
     const a = risk.assessment;
@@ -36,21 +36,21 @@ export function decide(consentReasons, risk, policy) {
         code: 'RISK_FLAGGED',
         source: 'GUARDIAN_AI',
         effect: 'FLAG',
-        message: `GuardianAI risk score ${a.risk_score}/100 is at or above the flag threshold of ${policy.riskFlagThreshold}. ${a.summary}`,
+        message: `AI risk score ${a.risk_score}/100 is at or above the flag threshold of ${policy.riskFlagThreshold}. ${a.summary}`,
       });
     } else if (a.risk_score >= policy.riskApprovalThreshold) {
       reasons.push({
         code: 'RISK_ELEVATED',
         source: 'GUARDIAN_AI',
         effect: 'APPROVAL',
-        message: `GuardianAI risk score ${a.risk_score}/100 is at or above the approval threshold of ${policy.riskApprovalThreshold}, so institutional approval is required. ${a.summary}`,
+        message: `AI risk score ${a.risk_score}/100 is at or above the approval threshold of ${policy.riskApprovalThreshold}, so institutional approval is required. ${a.summary}`,
       });
     } else {
       reasons.push({
         code: 'RISK_ACCEPTABLE',
         source: 'GUARDIAN_AI',
         effect: 'PASS',
-        message: `GuardianAI risk score ${a.risk_score}/100 (${a.risk_level.toLowerCase()}). ${a.summary}`,
+        message: `AI risk score ${a.risk_score}/100 (${a.risk_level.toLowerCase()}). ${a.summary}`,
       });
     }
   }

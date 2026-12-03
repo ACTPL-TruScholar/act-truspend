@@ -45,6 +45,17 @@ const validators = {
     },
     bbsPublicKey: (v) =>
         v === null || (typeof v === 'string' && BBS_PUBLIC_KEY.test(v)) ? null : 'must be null or a BLS12-381 G2 Multikey (zUC7…)',
+    // Outcome of the beneficiary's Aadhaar offline verification (OVSE): a method, a provider and a hash, never Aadhaar data.
+    identityCheck: (v) => {
+        if (!isPlainObject(v)) return 'must be an object';
+        if (Object.keys(v).sort().join(',') !== 'method,provider,resultHash,verifiedAt') return 'must have exactly method, provider, resultHash and verifiedAt';
+        if (v.method !== 'AADHAAR_OVSE') return 'method must be "AADHAAR_OVSE"';
+        if (v.provider !== 'SIMULATED' && v.provider !== 'UIDAI') return 'provider must be "SIMULATED" or "UIDAI"';
+        if (typeof v.resultHash !== 'string' || !HASH.test(v.resultHash)) return 'resultHash must be a lowercase hex SHA-256';
+        return typeof v.verifiedAt === 'string' && TIMESTAMP.test(v.verifiedAt) && new Date(v.verifiedAt).toISOString() === v.verifiedAt
+            ? null
+            : 'verifiedAt must be an RFC 3339 UTC timestamp';
+    },
     oneOf: (allowed) => (v) => (allowed.includes(v) ? null : `must be one of ${allowed.join(', ')}`),
 };
 

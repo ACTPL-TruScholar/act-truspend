@@ -50,6 +50,15 @@ export class KeyStore {
     return key;
   }
 
+  /** Signing key of the simulated UIDAI that issues sample Aadhaar offline proofs (see identity/aadhaar-ovse.js). */
+  simulatedUidaiKey() {
+    if (!this.data.simulatedUidaiKey) {
+      this.data.simulatedUidaiKey = generateEd25519();
+      this.persist();
+    }
+    return this.data.simulatedUidaiKey;
+  }
+
   async issuerBbsKey(institutionId, controller) {
     // Cache the promise as well, so concurrent issuance never generates competing keys.
     if (!this.bbsKeys.has(institutionId)) {

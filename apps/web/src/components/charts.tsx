@@ -96,14 +96,14 @@ export function CategoryBars({ rows }: { rows: { label: string; value: number; c
   );
 }
 
-/** GuardianAI risk meter: the fill carries severity; the track is a lighter step of the same ramp. */
+/** AI risk meter: the fill carries severity; the track is a lighter step of the same ramp. */
 export function RiskMeter({ score, level, approvalAt, flagAt }: { score: number; level: string; approvalAt: number; flagAt: number }) {
   const color = score >= flagAt ? 'var(--critical)' : score >= approvalAt ? 'var(--warning)' : 'var(--seq)';
   const icon = score >= flagAt ? '⚑' : score >= approvalAt ? '⏳' : '✓';
   return (
     <div>
       <div className="spread small">
-        <span className="subtle">GuardianAI risk</span>
+        <span className="subtle">AI risk</span>
         <span>
           <span aria-hidden>{icon} </span>
           <strong>{score}</strong>
@@ -117,7 +117,7 @@ export function RiskMeter({ score, level, approvalAt, flagAt }: { score: number;
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={score}
-        aria-label={`GuardianAI risk score ${score} out of 100`}
+        aria-label={`AI risk score ${score} out of 100`}
       >
         <div style={{ width: `${Math.max(score, 2)}%`, background: color }} />
       </div>
