@@ -37,6 +37,10 @@ sequenceDiagram
   API->>L: GetIssuer(did): trusted key
   API->>API: Verify signature, disclosures, key binding, status list, criteria
   API->>L: ActivateGrant(presentationHash, issuerDid, termsHash, identityCheck)
+  S->>API: Preview ₹2,000 to merchant VPA (nothing recorded)
+  API->>G: Transaction features (no identity)
+  G-->>API: risk score, signals
+  API-->>S: outcome + risk score → student confirms
   S->>API: Pay ₹2,000 to merchant VPA
   API->>API: Consent rules (purpose, limits, balance, credential status)
   API->>G: Transaction features (no identity)

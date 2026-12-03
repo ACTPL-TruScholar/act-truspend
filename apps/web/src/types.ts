@@ -194,7 +194,7 @@ export interface ProgrammeSummary {
   utilisedPaise: number;
   heldPaise: number;
   availablePaise: number;
-  byCategory: { category: GrantCategory; label: string; utilisedPaise: number; count: number }[];
+  byCategory: { category: GrantCategory; label: string; utilisedPaise: number; count: number; grantedPaise: number; grants: number }[];
   decisions: Record<DecisionOutcome, number>;
   reviews: { pending: number; approved: number; rejected: number };
   payments: { completed: number; failed: number };
@@ -245,4 +245,16 @@ export interface BlockSummary {
   fn: string;
   eventType: string;
   endorsedBy: string;
+}
+
+/** The checks a payment would get right now; nothing is recorded or paid. */
+export interface PaymentPreview {
+  outcome: DecisionOutcome;
+  summary: string;
+  reasons: DecisionReason[];
+  risk: RiskAssessment | null;
+  riskUnavailableReason: string | null;
+  merchant: { name: string | null; vpa: string; verified: boolean };
+  amountPaise: number;
+  category: GrantCategory;
 }

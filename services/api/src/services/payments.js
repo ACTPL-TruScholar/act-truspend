@@ -38,49 +38,77 @@ export class PaymentService {
     return this.d.store.find('transactions', { institutionId, status: 'PENDING_REVIEW' }, { sort: { createdAt: 1 } });
   }
 
+  /** Grant rules, then AI-Powered Risk Intelligence, then the decision. Reads only: nothing is stored, recorded or paid. */
+  async evaluate(grant, input, now, txnRef) {
+    const merchant = await this.d.merchants.resolve(input.merchantVpa, now);
+    const history = await this.listForGrant(grant.id);
+    const credentialStatus = grant.eligibility
+      ? await this.d.verifier.credentialStatus(
+          grant.eligibility.issuerDid,
+          grant.eligibility.statusListUrl,
+          grant.eligibility.statusListIndex,
+        )
+      : 'UNKNOWN';
+
+    const consentReasons = evaluateConsent({
+      grant,
+      policy: grant.policy,
+      now,
+      amountPaise: input.amountPaise,
+      category: input.category,
+      merchant,
+      credentialStatus,
+      history,
+    });
+
+    // AI-Powered Risk Intelligence is consulted only when the rules allow the payment; rejections are final.
+    let risk = null;
+    let riskUnavailableReason;
+    if (!consentReasons.some((r) => r.effect === 'REJECT')) {
+      const outcome = await this.d.guardian.assess(
+        buildAssessmentRequest({ txnRef, amountPaise: input.amountPaise, category: input.category, merchant, grant, history, now }),
+      );
+      if (outcome.ok) risk = { assessment: outcome.assessment };
+      else {
+        riskUnavailableReason = outcome.reason;
+        risk = { unavailable: outcome.reason };
+      }
+    }
+
+    const decision = decide(consentReasons, risk, grant.policy);
+    const assessment = risk && 'assessment' in risk ? risk.assessment : null;
+    return { merchant, decision, assessment, riskUnavailableReason };
+  }
+
+  /**
+   * What would happen if the student paid now, so they can confirm first. Nothing is recorded on
+   * DRUNIX and no money moves; the payment itself evaluates everything again.
+   */
+  async preview(actor, grantId, input) {
+    const grant = await this.d.grants.getForStudent(actor, grantId);
+    const now = this.d.clock();
+    const { merchant, decision, assessment, riskUnavailableReason } = await this.evaluate(grant, input, now, newId('TXN', 10));
+    return {
+      outcome: decision.outcome,
+      summary: decision.summary,
+      reasons: decision.reasons,
+      risk: assessment,
+      riskUnavailableReason: riskUnavailableReason ?? null,
+      merchant: { name: merchant.name ?? null, vpa: merchant.vpa, verified: Boolean(merchant.verified) },
+      amountPaise: input.amountPaise,
+      category: input.category,
+    };
+  }
+
   async initiate(actor, grantId, input) {
     await this.d.grants.getForStudent(actor, grantId);
     return this.d.mutex.run(grantId, async () => {
       let grant = await this.d.grants.expireIfDueLocked(grantId);
       const now = this.d.clock();
       const txnRef = newId('TXN', 10);
-      const merchant = await this.d.merchants.resolve(input.merchantVpa, now);
-      const history = await this.listForGrant(grantId);
-      const credentialStatus = grant.eligibility
-        ? await this.d.verifier.credentialStatus(
-            grant.eligibility.issuerDid,
-            grant.eligibility.statusListUrl,
-            grant.eligibility.statusListIndex,
-          )
-        : 'UNKNOWN';
-
-      const consentReasons = evaluateConsent({
-        grant,
-        policy: grant.policy,
-        now,
-        amountPaise: input.amountPaise,
-        category: input.category,
-        merchant,
-        credentialStatus,
-        history,
-      });
-
-      // AI-Powered Risk Intelligence is consulted only when the rules allow the payment; rejections are final.
-      let risk = null;
-      let riskUnavailableReason;
-      if (!consentReasons.some((r) => r.effect === 'REJECT')) {
-        const outcome = await this.d.guardian.assess(
-          buildAssessmentRequest({ txnRef, amountPaise: input.amountPaise, category: input.category, merchant, grant, history, now }),
-        );
-        if (outcome.ok) risk = { assessment: outcome.assessment };
-        else {
-          riskUnavailableReason = outcome.reason;
-          risk = { unavailable: outcome.reason };
-        }
-      }
-
-      let decision = decide(consentReasons, risk, grant.policy);
-      const assessment = risk && 'assessment' in risk ? risk.assessment : null;
+      const evaluated = await this.evaluate(grant, input, now, txnRef);
+      const { merchant, assessment, riskUnavailableReason } = evaluated;
+      let { decision } = evaluated;
       const makeRecord = (d) => ({
         txnRef,
         grantId,

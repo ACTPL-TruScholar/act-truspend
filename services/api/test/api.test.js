@@ -44,6 +44,20 @@ describe('TruSpend API end to end', () => {
     assert.equal((await auditor.get('/api/student/overview')).status, 403);
   });
 
+  it('refuses compressed request bodies instead of decompressing them', async () => {
+    const { gzipSync } = await import('node:zlib');
+    for (const body of [gzipSync('{"username":"ananya"}'), Buffer.from('\x1f\x8b\x08\x00not-gzip', 'latin1')]) {
+      const res = await fetch(`${h.baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'content-encoding': 'gzip' },
+        body,
+      });
+      assert.equal(res.status, 415);
+      assert.equal((await res.json()).error.code, 'UNSUPPORTED_MEDIA_TYPE');
+    }
+    assert.equal((await fetch(`${h.baseUrl}/api/health`)).status, 200);
+  });
+
   it('refuses payments before eligibility is verified', async () => {
     const res = await pay('learnsphere@demoupi', 2_000_00);
     assert.equal(res.status, 201);
@@ -62,6 +76,39 @@ describe('TruSpend API end to end', () => {
     // Nothing personal on the ledger.
     const chain = JSON.stringify(await h.ctx.ledger.listEvents());
     for (const pii of ['Ananya', 'Rao', 'STU-1001', 'ananya.rao', '2005-03-14']) assert.ok(!chain.includes(pii), `ledger contains ${pii}`);
+  });
+
+  it('previews a payment without recording or paying it', async () => {
+    const preview = (vpa, amountPaise, category = 'ONLINE_COURSE') =>
+      ananya.post(`/api/student/grants/${grantId}/payments/preview`, { merchantVpa: vpa, amountPaise, category });
+    const eventsBefore = (await h.ctx.ledger.listEvents()).length;
+    const txnsBefore = (await h.ctx.payments.listForGrant(grantId)).length;
+
+    const low = await preview('learnsphere@demoupi', 2_000_00);
+    assert.equal(low.status, 200, JSON.stringify(low.body));
+    assert.equal(low.body.preview.outcome, 'APPROVED');
+    assert.equal(typeof low.body.preview.risk.risk_score, 'number');
+    assert.equal(low.body.preview.merchant.verified, true);
+    assert.equal((await preview('learnsphere@demoupi', 4_000_00)).body.preview.outcome, 'APPROVAL_REQUIRED');
+    assert.equal((await preview('skillup.edu@demoupi', 1_200_00)).body.preview.outcome, 'FLAGGED');
+    assert.equal((await preview('gadgetgalaxy@demoupi', 1_500_00)).body.preview.outcome, 'REJECTED');
+
+    assert.equal((await h.ctx.ledger.listEvents()).length, eventsBefore);
+    assert.equal((await h.ctx.payments.listForGrant(grantId)).length, txnsBefore);
+    const grant = (await ananya.get(`/api/student/grants/${grantId}`)).body.grant;
+    assert.equal(grant.availablePaise, 10_000_00);
+    assert.equal(grant.heldPaise, 0);
+    // Only the grant's own student may preview against it.
+    const kabir = await h.login('kabir');
+    assert.equal((await kabir.post(`/api/student/grants/${grantId}/payments/preview`, { merchantVpa: 'learnsphere@demoupi', amountPaise: 1_000_00, category: 'ONLINE_COURSE' })).status, 404);
+  });
+
+  it('reports the most each purpose may use across grants', async () => {
+    const { byCategory, grants } = (await admin.get('/api/institution/overview')).body.summary;
+    const books = byCategory.find((c) => c.category === 'BOOKS');
+    const courses = byCategory.find((c) => c.category === 'ONLINE_COURSE');
+    assert.equal(courses.grants, grants.total);
+    assert.ok(books.grantedPaise > 0 && books.grantedPaise < courses.grantedPaise, 'the ₹3,000 books cap applies');
   });
 
   it('approves a ₹2,000 course payment and updates the balance to ₹8,000', async () => {
