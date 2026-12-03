@@ -10,7 +10,7 @@
 #
 # TLS is on by default; set CHAINCODE_TLS_DISABLED=true only for local development.
 
-# Must be >= the go directive in go.mod (1.25.0); 1.27 is the current supported
+# Must be >= the go directive in go.mod (1.26.0); 1.27 is the current supported
 # release and the version the module was tested with.
 ARG GO_VERSION=1.27
 

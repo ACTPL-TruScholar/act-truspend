@@ -23,7 +23,7 @@ Tracks: Financial Inclusion (primary), AI & Fraud Detection, Real-Time Payments.
 
 ## Live demo
 
-**Demo link:** <https://api.testspend.truscholar.io/login>
+**Demo link:** <https://truspend.truscholar.io/login>
 
 All demo accounts use the password **`12345678`**. On the sign-in page, click an account to fill in its username.
 
@@ -151,7 +151,7 @@ npm test                                                   # Chaincode + API: BB
 npm run typecheck                                          # Web app
 cd services/guardian-ai && .venv/bin/python -m pytest      # AI-Powered Risk Intelligence: 130 tests
 network/truspend-network/network.sh smoke                 # Live chaincode on DRUNIX: an ABAC refusal, Lite/Committing Peer roles
-cd network/chaincode/truspend-go && go test -race ./...    # Go alternative: 29 tests, 253 subtests (needs Go ≥ 1.25)
+cd network/chaincode/truspend-go && go test -race ./...    # Go alternative: 29 tests, 253 subtests (needs Go ≥ 1.26)
 ```
 
 ## Docker
