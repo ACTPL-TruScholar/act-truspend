@@ -1,12 +1,12 @@
 <img src="assets/truspend-mark.svg" alt="TruSpend" width="44">
 
-# GuardianAI — Risk Assessment Contract
+# AI-Powered Risk Intelligence — Risk Assessment Contract
 
-GuardianAI is TruSpend's transaction-level risk service (`services/guardian-ai`, Python/FastAPI + scikit-learn). It scores a proposed grant transaction and explains why. It **does not decide**: the TruSpend API combines GuardianAI's risk score with the programmable consent rules to reach the final decision.
+AI-Powered Risk Intelligence is TruSpend's transaction-level risk service (`services/guardian-ai`, Python/FastAPI + scikit-learn). It scores a proposed grant transaction and explains why. It **does not decide**: the TruSpend API combines the AI risk score with the programmable consent rules to reach the final decision.
 
 ## Privacy boundary
 
-GuardianAI receives transaction-level features only. It never receives names, student IDs, credentials, VPAs of students, or any activity outside the grant. It keeps no per-student profile: the `history` block is computed by the API from that grant's own transactions and sent with each request.
+AI-Powered Risk Intelligence receives transaction-level features only. It never receives names, student IDs, credentials, VPAs of students, or any activity outside the grant. It keeps no per-student profile: the `history` block is computed by the API from that grant's own transactions and sent with each request.
 
 ## Categories and merchant codes
 

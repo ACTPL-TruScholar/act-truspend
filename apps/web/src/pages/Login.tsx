@@ -14,9 +14,9 @@ const PERSONAS = [
 ];
 
 const PILLARS = [
-  { title: 'Verifiable Credentials', text: 'Students prove eligibility while revealing only the attributes the grant needs.' },
+  { title: 'Verified identity & eligibility', text: 'Aadhaar offline verification (OVSE) confirms the student; Verifiable Credentials prove eligibility while revealing only what the grant needs.' },
   { title: 'Programmable consent', text: 'Purposes, limits, validity and approval rules travel with every grant.' },
-  { title: 'GuardianAI', text: 'Explainable, transaction-level risk signals route unusual payments to a person.' },
+  { title: 'AI-Powered Risk Intelligence', text: 'Explainable, transaction-level risk signals route unusual payments to a person.' },
   { title: 'DRUNIX trust layer', text: 'Grants, consent and decisions are anchored on a shared, tamper-evident ledger.' },
 ];
 

@@ -5,7 +5,7 @@ import { ErrorNote, Field } from '../../components/ui';
 import { formatInr, rupeesToPaise } from '../../format';
 import type { Grant, GrantCategory, Merchant, Transaction } from '../../types';
 
-const PIPELINE = ['Checking grant rules', 'GuardianAI risk assessment', 'Recording decision on DRUNIX', 'UPI payment and utilisation'];
+const PIPELINE = ['Checking grant rules', 'AI-powered risk assessment', 'Recording decision on DRUNIX', 'UPI payment and utilisation'];
 const OTHER = '__other__';
 
 /** Student pays a merchant from the grant. TruSpend decides; the UPI rail moves the money. */

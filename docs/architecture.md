@@ -24,7 +24,7 @@ sequenceDiagram
   participant API as TruSpend API
   participant L as DRUNIX
   participant S as Student wallet
-  participant G as GuardianAI
+  participant G as AI-Powered Risk Intelligence
   participant U as UPI (PSP)
 
   A->>API: Create grant (amount, validity, rules)
@@ -73,12 +73,12 @@ The audit view recomputes each hash from the off-chain record and compares it wi
 |---|---|---|
 | Consent rules | Reject | `CATEGORY_NOT_PERMITTED`, `MERCHANT_PURPOSE_MISMATCH`, `EXCEEDS_TRANSACTION_LIMIT`, `INSUFFICIENT_BALANCE`, `CATEGORY_LIMIT_EXCEEDED`, `DAILY_LIMIT_REACHED`, `GRANT_NOT_ACTIVE`, `GRANT_EXPIRED`, `CREDENTIAL_REVOKED`, `MERCHANT_BLOCKED` |
 | Consent rules | Approval | `ABOVE_APPROVAL_THRESHOLD`, `CATEGORY_REQUIRES_APPROVAL`, `MERCHANT_UNVERIFIED`, `MERCHANT_UNREGISTERED`, `CREDENTIAL_STATUS_UNKNOWN` |
-| GuardianAI | Flag | `RISK_FLAGGED` (score ≥ `riskFlagThreshold`, default 60) |
-| GuardianAI | Approval | `RISK_ELEVATED` (score ≥ `riskApprovalThreshold`, default 30) |
+| AI-Powered Risk Intelligence | Flag | `RISK_FLAGGED` (score ≥ `riskFlagThreshold`, default 60) |
+| AI-Powered Risk Intelligence | Approval | `RISK_ELEVATED` (score ≥ `riskApprovalThreshold`, default 30) |
 | System | Approval | `RISK_ASSESSMENT_UNAVAILABLE` (fail safe) |
 | DRUNIX | Reject | `LEDGER_REJECTED` (the chaincode refused an approval, e.g. balance or expiry) |
 
-Rule rejections skip GuardianAI entirely. GuardianAI receives only transaction features computed from the grant's own history; see [guardian-ai.md](guardian-ai.md).
+Rule rejections skip AI-Powered Risk Intelligence entirely. AI-Powered Risk Intelligence receives only transaction features computed from the grant's own history; see [guardian-ai.md](guardian-ai.md).
 
 ## Verifiable credential details
 
@@ -101,7 +101,7 @@ Rule rejections skip GuardianAI entirely. GuardianAI receives only transaction f
 | Secrets | Generated into `.data/keys.json` (mode 0600, gitignored) in development; production requires `SESSION_SECRET` and `PSEUDONYM_KEY` from the environment |
 | Logging | Structured JSON; secrets, presentations and free text are redacted; no request bodies |
 | Headers | helmet defaults, including CSP |
-| Failure handling | GuardianAI down → human approval; DRUNIX down → payment refused (503); payment settled but utilisation not recorded → logged for reconciliation |
+| Failure handling | AI-Powered Risk Intelligence down → human approval; DRUNIX down → payment refused (503); payment settled but utilisation not recorded → logged for reconciliation |
 
 ## Production gaps
 
@@ -110,5 +110,5 @@ Rule rejections skip GuardianAI entirely. GuardianAI receives only transaction f
 3. Run MongoDB as a managed, authenticated service with encryption at rest, backups, field-level encryption for personal data and a retention policy.
 4. Move from the local two-organisation network (`network/truspend-network`) to the hosted DRUNIX channel, with real organisations' CAs, production-grade orderers (three or more Raft nodes) and more than one Lite Peer and Validation Service per organisation.
 5. Add a block event listener to build the audit index (the Fabric adapter indexes on submit only).
-6. Govern GuardianAI: real consented data, bias and drift monitoring, and periodic threshold review.
+6. Govern AI-Powered Risk Intelligence: real consented data, bias and drift monitoring, and periodic threshold review.
 7. Complete legal, DPDP, security (VAPT) and regulatory review.

@@ -4,7 +4,7 @@
 
 Start from fresh data: sign in as `admin.dit` → **Overview** → **Reset demo data**, or run `npm run seed` with the API stopped. Keep two browser windows open (one normal, one private) so you can switch between the student and the institution without signing out.
 
-Payments made within a few minutes of each other raise GuardianAI's velocity signals (`RAPID_REPEAT`, `HIGH_VELOCITY`). That is intended behaviour and worth pointing out. For a clean approve, then flag, then reject sequence, follow the order below.
+Payments made within a few minutes of each other raise AI-Powered Risk Intelligence's velocity signals (`RAPID_REPEAT`, `HIGH_VELOCITY`). That is intended behaviour and worth pointing out. For a clean approve, then flag, then reject sequence, follow the order below.
 
 ## 1. The problem (30 s)
 
@@ -31,12 +31,12 @@ The login page lists the four building blocks. The point to make: UPI moves mone
 ## 3. Purpose-bound payments (2 min) · student `ananya`
 
 1. Pay **₹2,000 to LearnSphere Online Academy** (online course). It is **approved** and paid over the simulated UPI rail, with an RRN shown. The balance drops to **₹8,000**.
-2. Pay **₹1,500 to Gadget Galaxy Electronics**. It is **rejected**: "Merchant does not match the permitted grant purpose." GuardianAI is not consulted, because the rules are final.
+2. Pay **₹1,500 to Gadget Galaxy Electronics**. It is **rejected**: "Merchant does not match the permitted grant purpose." AI-Powered Risk Intelligence is not consulted, because the rules are final.
 3. Pay **₹1,200 to SkillUp Edu Hub** (unverified, registered 12 days ago). It is sent to a person in either case:
-   - Within 5 minutes of the previous payment, GuardianAI adds `RAPID_REPEAT` and the risk is about 68/100, so it is **Flagged**.
+   - Within 5 minutes of the previous payment, AI-Powered Risk Intelligence adds `RAPID_REPEAT` and the risk is about 68/100, so it is **Flagged**.
    - After a pause, the risk is about 50/100 (medium), so it is **Approval required**.
 
-   Open the explanation: the rule results, the GuardianAI signals and "what looked unusual". The ₹1,200 is **on hold** in the balance bar.
+   Open the explanation: the rule results, the AI-Powered Risk Intelligence signals and "what looked unusual". The ₹1,200 is **on hold** in the balance bar.
 4. To guarantee a flag, choose **Someone else: enter a UPI ID** and pay **₹4,500 to `quickcerts@examplebank`** for Certification fees. An unregistered payee and a large spend on activation day give a risk of about 63/100, so it is **Flagged**.
 
 ## 4. Institutional approval (1.5 min) · `admin.dit`

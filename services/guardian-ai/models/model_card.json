@@ -2,9 +2,9 @@
   "model_version": "guardian-ai/0.1.0+iforest-593750d5",
   "trained_at": "2026-10-06T04:35:53Z",
   "artefact": "guardian_iforest.joblib",
-  "name": "GuardianAI transaction anomaly model",
+  "name": "AI-Powered Risk Intelligence transaction anomaly model",
   "service_version": "0.1.0",
-  "intended_use": "Prototype risk scoring of proposed TruSpend purpose-bound education grant payments (DRUNIX Hackathon 2026). GuardianAI scores and explains; it never decides. The TruSpend API combines the score with consent rules.",
+  "intended_use": "Prototype risk scoring of proposed TruSpend purpose-bound education grant payments (DRUNIX Hackathon 2026). AI-Powered Risk Intelligence scores and explains; it never decides. The TruSpend API combines the score with consent rules.",
   "algorithm": {
     "type": "IsolationForest (unsupervised, trained on normal transactions only)",
     "library": "scikit-learn 1.9.1",

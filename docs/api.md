@@ -18,7 +18,7 @@ Errors look like `{ "error": { "code": "…", "message": "…", "details": … }
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/health` | Public. `status` (`ok` or `degraded`); whether DRUNIX answers a read-only query (`ledger.reachable`), MongoDB is connected (`database.reachable`) and GuardianAI is reachable; payment rail. The web app shows this in its header. |
+| GET | `/health` | Public. `status` (`ok` or `degraded`); whether DRUNIX answers a read-only query (`ledger.reachable`), MongoDB is connected (`database.reachable`) and AI-Powered Risk Intelligence is reachable; payment rail. The web app shows this in its header. |
 | GET | `/meta` | Categories, labels, default rules, ledger info |
 | GET | `/merchants` | Merchant registry (synthetic) |
 | GET | `/issuer/:institutionId/did.json` | Public. Issuer DID document |

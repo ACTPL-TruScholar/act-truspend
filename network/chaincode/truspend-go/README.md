@@ -4,7 +4,7 @@
 
 > The chaincode deployed by `network/truspend-network/network.sh` and used by the API's local simulator is the **JavaScript** version in [`network/chaincode/truspend`](../truspend). This Go version implements the same contract and is kept as an alternative; it is not deployed by default.
 
-Go chaincode for DRUNIX (Hyperledger Fabric-compatible). It implements the ledger contract in [`docs/drunix-ledger.md`](../../docs/drunix-ledger.md): issuers, purpose-bound grants, GuardianAI decisions, reviews and utilisation. The API's local simulator follows the same contract.
+Go chaincode for DRUNIX (Hyperledger Fabric-compatible). It implements the ledger contract in [`docs/drunix-ledger.md`](../../docs/drunix-ledger.md): issuers, purpose-bound grants, AI-Powered Risk Intelligence decisions, reviews and utilisation. The API's local simulator follows the same contract.
 
 No personal data goes on the ledger: only references, SHA-256 hashes, amounts in paise and state changes.
 

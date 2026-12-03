@@ -24,7 +24,7 @@ describe('TruSpend API end to end', () => {
   const pay = (vpa, amountPaise, category = 'ONLINE_COURSE') =>
     ananya.post(`/api/student/grants/${grantId}/payments`, { merchantVpa: vpa, amountPaise, category });
 
-  it('reports the ledger, database and GuardianAI as reachable', async () => {
+  it('reports the ledger, database and AI-Powered Risk Intelligence as reachable', async () => {
     const health = await (await fetch(`${h.baseUrl}/api/health`)).json();
     assert.equal(health.status, 'ok');
     assert.equal(health.ledger.reachable, true);
@@ -110,7 +110,7 @@ describe('TruSpend API end to end', () => {
     assert.equal(onChain.utilisation, null);
   });
 
-  it('fails safe to approval when GuardianAI is unavailable', async () => {
+  it('fails safe to approval when AI-Powered Risk Intelligence is unavailable', async () => {
     h.guardian.available = false;
     try {
       const res = await pay('codecraft@demoupi', 500_00);

@@ -132,7 +132,7 @@ type Utilisation struct {
 	RecordedAt        string `json:"recordedAt"`
 }
 
-// Decision is a GuardianAI transaction decision, stored under
+// Decision is an AI-Powered Risk Intelligence transaction decision, stored under
 // DECISION~{txnRef}.
 type Decision struct {
 	DocType      string       `json:"docType"`

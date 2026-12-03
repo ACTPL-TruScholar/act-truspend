@@ -118,7 +118,7 @@ The available on-chain balance is `amountPaise - utilisedPaise`. Off-chain revie
 ```
 
 - `decision` is one of `APPROVED`, `FLAGGED`, `APPROVAL_REQUIRED`, `REJECTED`.
-- `riskScore` is an integer 0–100, or `null` when GuardianAI was unavailable.
+- `riskScore` is an integer 0–100, or `null` when AI-Powered Risk Intelligence was unavailable.
 - `merchantId` is the merchant-registry ID, or `UNREGISTERED`.
 - `review` after `RecordReview`: `{ "outcome": "APPROVED" | "REJECTED", "reviewerRef": "...", "noteHash": "<64 hex>", "reviewedAt": "<ts>" }`.
 - `utilisation` after `RecordUtilisation`: `{ "paymentRefHash": "<64 hex>", "amountPaise": 200000, "balanceAfterPaise": 800000, "recordedAt": "<ts>" }`.

@@ -1,4 +1,4 @@
-# GuardianAI risk service (prototype). Build from services/guardian-ai:
+# AI-Powered Risk Intelligence service (prototype). Build from services/guardian-ai:
 #   docker build -t truspend/guardian-ai .
 #   docker run --rm -p 8001:8001 truspend/guardian-ai
 FROM python:3.12-slim

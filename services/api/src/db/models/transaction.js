@@ -41,7 +41,7 @@ const decisionRecordSchema = new Schema(
     merchantVpa: requiredString,
     outcome: { type: String, required: true, enum: DECISION_OUTCOMES },
     reasons: { type: [decisionReasonSchema], required: true },
-    /** GuardianAI score, or null when GuardianAI was not consulted or unavailable. */
+    /** AI-Powered Risk Intelligence score, or null when AI-Powered Risk Intelligence was not consulted or unavailable. */
     riskScore: { type: Number, min: 0, max: 100, default: undefined },
     riskModelVersion: { type: String, default: undefined },
     consentVersion: { type: Number, required: true, min: 1 },
@@ -55,7 +55,7 @@ const decisionSchema = new Schema(
   {
     record: { type: decisionRecordSchema, required: true },
     summary: requiredString,
-    /** GuardianAI's assessment exactly as returned (score, signals, anomaly contributors), or null. */
+    /** AI-Powered Risk Intelligence's assessment exactly as returned (score, signals, anomaly contributors), or null. */
     risk: { type: Schema.Types.Mixed, default: undefined },
     riskUnavailableReason: String,
     decisionHash: hexHash,

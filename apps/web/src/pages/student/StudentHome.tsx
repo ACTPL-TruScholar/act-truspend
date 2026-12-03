@@ -76,7 +76,7 @@ export function StudentHome() {
             {!grant ? <Card><Empty>You have no grants yet. Your identity credentials are available in your wallet. When your institution creates a grant, it will appear here.</Empty></Card> : <>
             <GrantCard grant={grant} labels={labels} credential={credential} onChanged={refresh} />
             {grant.status === 'ACTIVE' && merchants.data && (
-              <Card title="Make a payment" subtitle="Each payment is checked against your grant rules and GuardianAI before it reaches UPI.">
+              <Card title="Make a payment" subtitle="Each payment is checked against your grant rules and AI-Powered Risk Intelligence before it reaches UPI.">
                 <PayForm grant={grant} merchants={merchants.data.merchants} labels={labels} onPaid={refresh} />
               </Card>
             )}

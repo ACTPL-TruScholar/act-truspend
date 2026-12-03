@@ -1,4 +1,4 @@
-"""Request and response models for the GuardianAI contract (docs/guardian-ai.md).
+"""Request and response models for the AI-Powered Risk Intelligence contract (docs/guardian-ai.md).
 
 Validation is deliberately strict: unknown fields are rejected, amounts are
 non-negative integer paise, counts are integers, booleans must be real JSON

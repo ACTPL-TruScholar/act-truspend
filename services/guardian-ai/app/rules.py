@@ -1,4 +1,4 @@
-"""Rule signals from the GuardianAI contract (docs/guardian-ai.md, "Rule signals").
+"""Rule signals from the AI-Powered Risk Intelligence contract (docs/guardian-ai.md, "Rule signals").
 
 Each rule is a pure function of the request that returns a ``Signal`` or
 ``None``. Ratio thresholds are evaluated in exact integer arithmetic on paise so

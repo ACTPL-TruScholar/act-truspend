@@ -62,7 +62,7 @@ export function defaultSpendingRules() {
     merchantRule: 'REVIEW_UNVERIFIED',
     blockedMerchantIds: [],
     maxTransactionsPerDay: 5,
-    // Matches GuardianAI's bands: MEDIUM (30–59) goes to a person, HIGH (60+) is flagged.
+    // Matches AI-Powered Risk Intelligence's bands: MEDIUM (30–59) goes to a person, HIGH (60+) is flagged.
     riskApprovalThreshold: 30,
     riskFlagThreshold: 60,
   };

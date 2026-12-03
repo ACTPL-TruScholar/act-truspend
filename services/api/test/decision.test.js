@@ -167,11 +167,11 @@ describe('decision engine', () => {
     assert.match(flagged.summary, /risk score 75\/100/);
   });
 
-  it('never lets GuardianAI override a rule rejection', () => {
+  it('never lets AI-Powered Risk Intelligence override a rule rejection', () => {
     assert.equal(decide(evaluate({ amountPaise: 6_000_00 }), risk(0), policy).outcome, 'REJECTED');
   });
 
-  it('fails safe when GuardianAI is unavailable', () => {
+  it('fails safe when AI-Powered Risk Intelligence is unavailable', () => {
     const result = decide(evaluate(), { unavailable: 'down' }, policy);
     assert.equal(result.outcome, 'APPROVAL_REQUIRED');
     assert.ok(result.reasons.some((r) => r.code === 'RISK_ASSESSMENT_UNAVAILABLE'));

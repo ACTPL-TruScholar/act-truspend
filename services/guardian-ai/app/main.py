@@ -1,4 +1,4 @@
-"""GuardianAI FastAPI service.
+"""AI-Powered Risk Intelligence FastAPI service.
 
 Run:  uvicorn app.main:app --host 127.0.0.1 --port 8001   (or ./run.sh, or python -m app.main)
 
@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="GuardianAI",
+    title="TruSpend AI-Powered Risk Intelligence",
     version=SERVICE_VERSION,
     description=(
         "Transaction-level risk scoring for TruSpend purpose-bound grants. Scores and explains; "

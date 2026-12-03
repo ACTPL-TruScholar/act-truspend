@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Starts GuardianAI, the TruSpend API and the web app together, with prefixed output.
+// Starts AI-Powered Risk Intelligence, the TruSpend API and the web app together, with prefixed output.
 // Usage: npm run dev   (run `npm run setup` once first)
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -38,7 +38,7 @@ const services = [
 ].filter(Boolean);
 
 if (!existsSync(venvPython)) {
-  console.warn('\x1b[33m[dev] GuardianAI virtualenv not found; run `npm run setup:guardian`. Payments will be routed for manual approval until it runs.\x1b[0m');
+  console.warn('\x1b[33m[dev] AI-Powered Risk Intelligence virtualenv not found; run `npm run setup:guardian`. Payments will be routed for manual approval until it runs.\x1b[0m');
 }
 
 const children = [];

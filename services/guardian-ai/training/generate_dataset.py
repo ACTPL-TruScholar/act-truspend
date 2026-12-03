@@ -1,4 +1,4 @@
-"""Deterministic synthetic data for GuardianAI.
+"""Deterministic synthetic data for AI-Powered Risk Intelligence.
 
 Everything here is synthetic: merchant ids, transaction refs, amounts and times
 are generated from a seeded NumPy random generator. No real or personal data is
@@ -489,7 +489,7 @@ def generate_eval_set(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Dump GuardianAI synthetic datasets as JSONL.")
+    parser = argparse.ArgumentParser(description="Dump AI-Powered Risk Intelligence synthetic datasets as JSONL.")
     parser.add_argument("--out", type=Path, default=Path("data"), help="output directory")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

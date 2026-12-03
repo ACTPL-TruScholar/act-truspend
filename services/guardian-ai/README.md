@@ -1,8 +1,8 @@
 <img src="../../docs/assets/truspend-mark.svg" alt="TruSpend" width="44">
 
-# GuardianAI
+# AI-Powered Risk Intelligence
 
-GuardianAI is TruSpend's transaction-level risk service. For each proposed payment from a purpose-bound learning grant (for example a ₹10,000 grant usable only for courses, exam fees, certifications, books and learning resources for 6 months) it returns:
+AI-Powered Risk Intelligence is TruSpend's transaction-level risk service. For each proposed payment from a purpose-bound learning grant (for example a ₹10,000 grant usable only for courses, exam fees, certifications, books and learning resources for 6 months) it returns:
 
 - a risk score from 0 to 100,
 - a risk level (LOW, MEDIUM or HIGH),
@@ -10,7 +10,7 @@ GuardianAI is TruSpend's transaction-level risk service. For each proposed payme
 - an anomaly assessment from an Isolation Forest, with the features that look unusual,
 - a one-line plain-English summary.
 
-**GuardianAI does not decide.** The TruSpend API combines this score with the programmable consent rules to approve, flag, route for approval or reject. Any non-2xx response or timeout is treated as "assessment unavailable" and routed for manual approval.
+**AI-Powered Risk Intelligence does not decide.** The TruSpend API combines this score with the programmable consent rules to approve, flag, route for approval or reject. Any non-2xx response or timeout is treated as "assessment unavailable" and routed for manual approval.
 
 The authoritative contract is [`../../docs/guardian-ai.md`](../../docs/guardian-ai.md).
 
@@ -220,7 +220,7 @@ Detection rates for each pattern are in `GET /v1/model` under `evaluation.by_pat
 ## Privacy and logging
 
 - The contract carries transaction-level features only: no names, student IDs, credentials, student VPAs or any activity outside the grant.
-- GuardianAI keeps no per-student state.
+- AI-Powered Risk Intelligence keeps no per-student state.
 - Each request is logged as `txn_ref`, `risk_score`, `risk_level` and `latency_ms` only. Request bodies are never logged, and uvicorn access logs are switched off in `run.sh` and the Docker image.
 - The model artefact is a joblib pickle. Load only artefacts you trained yourself, and point `GUARDIAN_MODEL_PATH` only at trusted files.
 

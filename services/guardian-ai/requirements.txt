@@ -1,4 +1,4 @@
-# GuardianAI runtime dependencies (pinned; Python 3.12).
+# AI-Powered Risk Intelligence runtime dependencies (pinned; Python 3.12).
 # The model artefact is a pickle: keep scikit-learn/numpy/joblib identical
 # between training and serving (the model card records the versions used).
 fastapi==0.142.2

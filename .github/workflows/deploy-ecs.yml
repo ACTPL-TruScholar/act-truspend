@@ -1,4 +1,4 @@
-# Builds the API and GuardianAI images, pushes them to ECR and rolls out new task definition revisions on
+# Builds the API and AI-Powered Risk Intelligence images, pushes them to ECR and rolls out new task definition revisions on
 # the TruSpendTestCluster ECS services. Values below come from the Terraform outputs.
 # Required repository secret: AWS_DEPLOY_ROLE_ARN, an IAM role trusted for GitHub OIDC with ECR push,
 # ecs:DescribeTaskDefinition, ecs:RegisterTaskDefinition, ecs:UpdateService, ecs:DescribeServices and
