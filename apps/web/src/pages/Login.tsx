@@ -14,8 +14,8 @@ const PERSONAS = [
 ];
 
 const PERSONA_GROUPS = [
-  { kind: 'student', label: 'Students' },
   { kind: 'institution', label: 'University' },
+  { kind: 'student', label: 'Students' },
   { kind: 'auditor', label: 'Auditor' },
 ];
 
